@@ -50,14 +50,14 @@ Le stime di costo sono ordini di grandezza con parametri, fonti e affidabilità 
 
 Bozza automatica del **catasto delle aree percorse dal fuoco**, che la legge 353/2000 (art. 10) impone a ogni comune: su boschi e pascoli bruciati scattano 15 anni di destinazione immutabile, 10 anni di divieto di edificazione, pascolo e caccia, 5 anni senza rimboschimenti con fondi pubblici.
 - Perimetri da Sentinel-2 (dNBR prima/dopo ogni incendio visto da MODIS/VIIRS, 20 m), gravità, copertura del suolo ESA WorldCover.
-- Vincoli e scadenze per ogni area; **elenco foglio/particella** dal servizio INSPIRE dell'Agenzia delle Entrate.
+- Vincoli e scadenze per ogni area; **elenco foglio/particella** dalla cartografia catastale dell'Agenzia delle Entrate (archivio regionale, CC BY 4.0).
 - Export CSV (pronto per l'ufficio tecnico), GeoJSON (per QGIS), stampa per l'albo.
 - Le aree agricole bruciate da settembre in poi sono marcate "da verificare" (le arature somigliano al fuoco). Bozza da validare con i rilievi del Corpo Forestale.
 
 ```bash
 pip install rasterio pyproj shapely scipy
 python3 scripts/burned.py Monreale 2023
-python3 scripts/parcels.py web/data/catasto_monreale_2023.json
+python3 scripts/particelle.py monreale 2023   # particelle in chiaro: lanciare subito riservato.py
 python3 scripts/riservato.py monreale 2023    # cifra le particelle (chiave in .secrets/, fuori da git)
 python3 scripts/impact.py monreale 2023      # pendenze, edifici, strade, Natura 2000
 python3 scripts/localita.py monreale 2023    # località OSM vicine a ogni area
