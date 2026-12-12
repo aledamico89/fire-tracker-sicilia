@@ -7,6 +7,7 @@ import json, math, sys, urllib.request
 SLUG, YEAR = (sys.argv[1:] + ["monreale", "2023"])[:2]
 PUB, OUT = f"web/data/catasto_{SLUG}_{YEAR}.json", f"web/data/effis_{SLUG}_{YEAR}.json"
 WFS = "https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:modis.ba.poly.{y}&outputformat=geojson&bbox={b}"
+NOTE = {("agrigento", "2026"): "Ad Agrigento l'accordo è più basso perché nei dati EFFIS mancano gli incendi fra il 31 luglio e il 12 agosto 2026 a nord-ovest della città (circa 950 ha di boschi e pascoli). Abbiamo ricontrollato i più grandi sulle immagini Sentinel-2: le aree bruciate si vedono e coincidono con i focolai NASA. Senza quegli incendi l'accordo è del 72%."}  # controlli fatti a mano, mostrati in pagina
 R, SOGLIA = 20, .3  # pixel di confronto (m); quota minima sovrapposta per "confermata"
 
 d = json.load(open(PUB))
@@ -55,6 +56,7 @@ for f in d["features"]:
     g = grp[p["vincolo"]]; g[0] |= s; g[1] |= s & e; tot |= s
 d["validazione"] = {"fonte": "EFFIS (Copernicus), aree bruciate " + YEAR, "ha_effis": ha(e), "ha_bozza": ha(tot),
     "effis_coperto": round(len(tot & e) / max(1, len(e)), 2), "soglia": SOGLIA,
+    **({"nota": NOTE[SLUG, YEAR]} if (SLUG, YEAR) in NOTE else {}),
     "accordo_boschi": round(len(grp[True][1]) / max(1, len(grp[True][0])), 2),
     "accordo_coltivi": round(len(grp[False][1]) / max(1, len(grp[False][0])), 2)}
 json.dump(d, open(PUB, "w"), ensure_ascii=False, separators=(",", ":"))

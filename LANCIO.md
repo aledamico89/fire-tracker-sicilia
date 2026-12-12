@@ -11,11 +11,12 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [x] **C** Storico 2001–2026 ✅
 - [x] **C** Catasto 2026 Monreale + confronto EFFIS ✅
 - [x] **C** Palermo 2023 e Bivona 2026 ✅
-- [ ] **C** Agrigento 2026: solo 52% di accordo con EFFIS, capire perché prima di pubblicare
+- [x] **C** Agrigento 2026 ✅ (in EFFIS mancano gli incendi 31 luglio–12 agosto, verificati sulle immagini satellitari)
+- [ ] **C** Agrigento: rivedere gli incendi di fine agosto–settembre che EFFIS vede e noi solo in parte
 - [x] **A** Catania 2026 sostituita con Carlentini 2026 (1.432 ha, accordo 95%; Catania 13%) ✅
-- [x] **C** Particelle catastali complete per le 5 bozze online (prima ne trovavamo circa 1 su 6) ✅
+- [x] **C** Particelle catastali complete per le 6 bozze online (prima ne trovavamo circa 1 su 6) ✅
 - [ ] **A** Se hai già dato a qualcuno l'elenco particelle di Monreale 2023: sostituirlo, era incompleto
-- [ ] **C** Aree protette per Palermo, Bivona e Carlentini: server europeo EEA fermo, riprovare
+- [ ] **C** Aree protette per Palermo, Bivona, Carlentini e Agrigento: server europeo EEA fermo, riprovare
 - [x] **A+C** Scelta dei comuni pilota ✅
 - [ ] **C** Satelliti: dopo lo stop di Suomi NPP (nov 2026) usare NOAA-20/21
 
