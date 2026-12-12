@@ -174,7 +174,7 @@ for k, gs in parts.items():
         "id": k, "ha": round(ha, 2), "dal": str(ev[1]), "al": str(ev[2]), "focolai": ev[3],
         "dnbr": round(dv, 2), "gravita": cls(dv), "bosco_pascolo": round(vf, 2),
         "lc": {str(c): round(float((L[m] == c).mean()), 2) for c in np.unique(L[m]) if (L[m] == c).mean() >= .05},
-        "vincolo": vf >= .5, "affidabilita": "alta" if vf >= .5 or ev[1].month < 9 else "da verificare",
+        "vincolo": vf >= .5, "affidabilita": "alta" if vf >= .5 else "da verificare",  # scripts/effis.py conferma i coltivi
         "edifici_fino": YEAR + 10 if vf >= .5 else None, "destinazione_fino": YEAR + 15 if vf >= .5 else None}})
 feats.sort(key=lambda f: -f["properties"]["ha"])
 for i, f in enumerate(feats, 1): f["properties"]["id"] = i
