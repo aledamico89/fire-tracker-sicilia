@@ -80,7 +80,7 @@ for k, g in G.items():
         ln, t = rd[i]; L = ln.intersection(g100).length
         if L > 0:
             n = re.sub(r"[<>\"'`&]", "", str(t.get("ref") or t.get("name") or "")) or None
-            n = n or {"residential": "strade urbane", "unclassified": "strade locali"}.get(t["highway"], t["highway"])
+            n = n or {"residential": "strade urbane", "unclassified": "strade locali", "tertiary": "strade locali"}.get(t["highway"], "altre strade principali")
             roads[n] = roads.get(n, 0) + L
     prot = {}
     for ng, pr in nat:

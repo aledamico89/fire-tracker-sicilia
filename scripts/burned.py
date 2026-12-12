@@ -23,7 +23,7 @@ CACHE = f"{RAW}/s2"; os.makedirs(CACHE, exist_ok=True)
 TH, POST_MAX, MIN_PX, NEAR_M = 0.20, 0.15, 13, 1000          # soglia dNBR, area minima 0,5 ha, distanza dal focolaio
 FW = Transformer.from_crs(4326, 32633, always_xy=True).transform
 BW = Transformer.from_crs(32633, 4326, always_xy=True).transform
-WC = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36E012_Map.tif"
+WC = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N{:02d}E{:03d}_Map.tif"  # riquadri di 3°
 
 def comune():
     for f in json.load(open(f"{RAW}/comuni_sicilia.geojson"))["features"]:
@@ -137,11 +137,16 @@ for ei, e in enumerate(evs):
 
 # copertura del suolo (WorldCover 10 m → griglia 20 m, valore più frequente ≈ nearest)
 lc = np.zeros((H, W), "u1")
-with rasterio.open(WC) as s:
-    lb = stransform(BW, __import__("shapely").box(x0, y0, x1, y1)).bounds
-    w = from_bounds(*lb, s.transform).round_offsets().round_lengths()
-    src = s.read(1, window=w)
-    reproject(src, lc, src_transform=s.window_transform(w), src_crs=s.crs, dst_transform=T, dst_crs="EPSG:32633", resampling=Resampling.mode)
+lb = stransform(BW, __import__("shapely").box(x0, y0, x1, y1)).bounds
+for la in range(int(lb[1] // 3 * 3), int(lb[3]) + 1, 3):
+    for lo in range(int(lb[0] // 3 * 3), int(lb[2]) + 1, 3):   # un comune può stare a cavallo di più riquadri
+        with rasterio.open(WC.format(la, lo)) as s:
+            w = from_bounds(max(lb[0], lo), max(lb[1], la), min(lb[2], lo + 3), min(lb[3], la + 3), s.transform).round_offsets().round_lengths()
+            t = np.zeros_like(lc)
+            reproject(s.read(1, window=w), t, src_transform=s.window_transform(w), src_crs=s.crs, dst_transform=T, dst_crs="EPSG:32633", resampling=Resampling.mode)
+            lc = np.where(lc == 0, t, lc)
+nolc = float((lc[inside] == 0).mean()); print(f"suolo mancante: {nolc:.2%}")
+if nolc > .01: raise SystemExit("copertura del suolo incompleta: risultati non affidabili")
 VINC = np.isin(lc, (10, 20, 30, 90))          # bosco, arbusteti, prati/pascoli, zone umide
 
 emon = np.array([m[1].month for m in sorted(meta)] if meta else [0])

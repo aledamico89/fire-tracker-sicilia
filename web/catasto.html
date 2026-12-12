@@ -137,7 +137,7 @@ const PAR = {
   canadair: {v:[13000, 15000], u:'€ per ora di volo Canadair', f:'stampa nazionale (servizio completo)', a:'bassa'},
   elicottero: {v:[5296, 5296], u:'€ per ora di elicottero (IVA inclusa)', f:'Regione Siciliana, analisi prezzi 2024', a:'alta'}};
 const fmt = (n, d = 0) => (+n).toLocaleString('it-IT', {maximumFractionDigits: d, minimumFractionDigits: d});
-const eur = ([a, b]) => b < 1e5 ? `${fmt(a / 1e3, 0)}–${fmt(b / 1e3, 0)} mila €` : `${fmt(a / 1e6, 1)}–${fmt(b / 1e6, 1)} mln €`;
+const eur = ([a, b]) => { const u = b < 1e5 ? [1e3, 0, 'mila €'] : [1e6, 1, 'mln €'], x = fmt(a / u[0], u[1]), y = fmt(b / u[0], u[1]); return (x == y ? `circa ${y}` : `${x}–${y}`) + ' ' + u[2]; };
 const dt = s => s.split('-').reverse().join('/');
 const MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const dTxt = s => `${+s.slice(8)} ${['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][+s.slice(5, 7) - 1]}`;
@@ -269,7 +269,7 @@ function dashboard(h) {
   $('lcLeg').innerHTML = lcE.map(([k, v]) => `<span><i style="background:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${fmt(v)} ha</span>`).join('');
   if (det.length) { bars($('chY'), det, h.years.map(String), yi, v => v);
     $('yrR').textContent = h.years[0] + '–' + h.years.at(-1);
-    $('yNote').textContent = `${D.anno}: ${det[yi]} rilevamenti, media ${fmt(det.reduce((a, b) => a + b) / det.length, 0)} l'anno.${rank == 1 ? ' Massimo della serie.' : ` ${rank}° anno peggiore.`}`; }
+    $('yNote').textContent = `${D.anno}: ${det[yi]} rilevamenti MODIS (l'unico satellite con dati dal 2001: conta meno focolai di quelli usati per la mappa), media ${fmt(det.reduce((a, b) => a + b) / det.length, 0)} l'anno.${rank == 1 ? ' Massimo della serie.' : ` ${rank}° anno peggiore.`}`; }
 }
 function bars(cv, v, lab, hi, f) {
   const r = devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute('height'); cv.width = W * r; cv.height = H * r; cv.style.height = H + 'px';
