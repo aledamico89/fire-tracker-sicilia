@@ -7,10 +7,15 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [x] **C** Validazione bozza Monreale 2023 con EFFIS (accordo 76% boschi, 2% coltivi) ✅
 - [x] **C** Coltivi non confermati "da verificare", esclusi dai totali ✅
 - [x] **C** Script pronti per l'anno in corso (`scripts/firms.py`) ✅
-- [ ] **A** Chiave gratuita NASA FIRMS (solo email): https://firms.modaps.eosdis.nasa.gov/api/map_key/ → salvarla in `.secrets/firms_key` ⛔ *sblocca i due punti sotto*
-- [ ] **C** Storico 2001–2026 (`FINO_A=2026 python3 scripts/history.py`)
-- [ ] **C** Catasto 2026 Monreale + confronto EFFIS
-- [ ] **A+C** Scegliere 3–5 comuni pilota in più (i più colpiti nel 2026) e generarli
+- [x] **A** Chiave gratuita NASA FIRMS (solo email): https://firms.modaps.eosdis.nasa.gov/api/map_key/ → salvarla in `.secrets/firms_key`  ✅
+- [x] **C** Storico 2001–2026 ✅
+- [x] **C** Catasto 2026 Monreale + confronto EFFIS ✅
+- [x] **C** Palermo 2023 e Bivona 2026 ✅
+- [ ] **C** Agrigento 2026: solo 52% di accordo con EFFIS, capire perché prima di pubblicare
+- [ ] **A** Catania 2026 (25 ha, accordo 24%): tenerla o sostituirla con Carlentini?
+- [ ] **C** Particelle catastali dei nuovi comuni, dall'archivio dell'Agenzia delle Entrate (1,28 GB) ⛔ *serve l'ok di A*
+- [ ] **C** Aree protette per Palermo e Bivona: server europeo EEA fermo, riprovare
+- [x] **A+C** Scelta dei comuni pilota ✅
 - [ ] **C** Satelliti: dopo lo stop di Suomi NPP (nov 2026) usare NOAA-20/21
 
 ## 2. Credibilità (gennaio–febbraio)

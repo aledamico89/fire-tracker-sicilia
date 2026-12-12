@@ -46,13 +46,15 @@ if not os.path.exists(p):
     for lay in (0, 1, 2):
         q = urllib.parse.urlencode({"geometry": f"{x0},{y0},{x1},{y1}", "geometryType": "esriGeometryEnvelope", "inSR": 4326, "outSR": 4326,
                                     "spatialRel": "esriSpatialRelIntersects", "outFields": "SITECODE,SITENAME,SITETYPE", "f": "geojson"})
-        for k in range(5):  # il server EEA a volte risponde 503
+        for k in range(2):  # il server EEA a volte risponde 503
             try: nat += json.load(urllib.request.urlopen(f"https://bio.discomap.eea.europa.eu/arcgis/rest/services/ProtectedSites/Natura2000Sites/MapServer/{lay}/query?{q}", timeout=120))["features"]; break
             except urllib.error.HTTPError as e:
-                if k == 4: raise
+                if k == 1: nat = None; break
                 print("EEA", e.code); __import__("time").sleep(60)
-    json.dump(nat, open(p, "w"))
-nat = [(stransform(FW, shape(f["geometry"])).buffer(0), f["properties"]) for f in json.load(open(p))]
+        if nat is None: break
+    if nat is not None: json.dump(nat, open(p, "w"))
+nat = [(stransform(FW, shape(f["geometry"])).buffer(0), f["properties"]) for f in (json.load(open(p)) if os.path.exists(p) else [])]
+NATURA = os.path.exists(p)  # False = dato mancante, non "nessun sito"
 print("siti Natura 2000", len({n[1]["SITECODE"] for n in nat}))
 
 # pendenze dal DEM Copernicus 30 m
@@ -70,11 +72,12 @@ for k, g in G.items():
     m = lab == k
     s, z = (slope[m], dem[m]) if m.any() else (np.array([0.]), np.array([0.]))
     gu = stransform(FW, g)
-    inside = [i for i in bt.query(gu) if gu.contains(bld[i])]
-    near = [i for i in bt.query(gu.buffer(200)) if gu.buffer(200).contains(bld[i])]
+    g200, g100 = gu.buffer(200), gu.buffer(100)
+    inside = bt.query(gu, predicate="contains")
+    near = bt.query(g200, predicate="contains")
     roads = {}
-    for i in rt.query(gu.buffer(100)):
-        ln, t = rd[i]; L = ln.intersection(gu.buffer(100)).length
+    for i in rt.query(g100, predicate="intersects"):
+        ln, t = rd[i]; L = ln.intersection(g100).length
         if L > 0:
             n = re.sub(r"[<>\"'`&]", "", str(t.get("ref") or t.get("name") or "")) or None
             n = n or {"residential": "strade urbane", "unclassified": "strade locali"}.get(t["highway"], t["highway"])
@@ -87,7 +90,7 @@ for k, g in G.items():
               "quota": [int(z.min()), int(z.max())], "edifici_dentro": len(inside), "edifici_200m": len(near) - len(inside),
               "strade_km": round(sum(roads.values()) / 1000, 2),
               "strade": [n for n, _ in sorted(roads.items(), key=lambda x: -x[1]) if n][:5], "natura2000": prot}
-json.dump({"comune": d["comune"], "anno": d["anno"], "aree": out}, open(f"web/data/impatto_{SLUG}_{YEAR}.json", "w"), separators=(",", ":"))
+json.dump({"comune": d["comune"], "anno": d["anno"], "natura_ok": NATURA, "aree": out}, open(f"web/data/impatto_{SLUG}_{YEAR}.json", "w"), separators=(",", ":"))
 v = list(out.values())
 print("edifici dentro", sum(a["edifici_dentro"] for a in v), "| entro 200 m", sum(a["edifici_200m"] for a in v),
       "| strade km", round(sum(a["strade_km"] for a in v), 1), "| aree in Natura 2000", sum(1 for a in v if a["natura2000"]),
