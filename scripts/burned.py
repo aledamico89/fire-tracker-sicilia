@@ -33,10 +33,9 @@ def comune():
 def hotspots(poly):
     x0, y0, x1, y1 = poly.buffer(0.02).bounds
     pts = []
-    for src in ("modis", "viirs-snpp"):
-        p = f"{RAW}/{src}_{YEAR}_Italy.csv"
-        if not os.path.exists(p):
-            urllib.request.urlretrieve(f"https://firms.modaps.eosdis.nasa.gov/data/country/{src}/{YEAR}/{src}_{YEAR}_Italy.csv", p)
+    from firms import csv_path
+    for src in ("modis", "viirs-snpp") + (("viirs-noaa20",) if YEAR >= 2026 else ()):
+        p = csv_path(src, YEAR)
         for r in csv.DictReader(open(p)):
             lon, lat = float(r["longitude"]), float(r["latitude"])
             if r["type"] == "0" and x0 < lon < x1 and y0 < lat < y1 and r["confidence"] not in ("l",) and not (src == "modis" and int(r["confidence"]) < 30):

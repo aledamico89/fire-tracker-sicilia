@@ -72,7 +72,7 @@ a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summa
     <h2>Priorità di intervento</h2><ol class="todo plan" id="plan"></ol>
     <h2>Quando ha bruciato (ettari per mese)</h2><canvas class="ch" id="chM" height="90"></canvas>
     <h2>Cosa ha bruciato</h2><div class="bar" id="lcBar"></div><div class="legend" id="lcLeg"></div>
-    <h2>Rilevamenti satellitari nel comune, 2001–2025</h2><canvas class="ch" id="chY" height="80"></canvas><div class="note" id="yNote"></div>
+    <h2>Rilevamenti satellitari nel comune, <span id="yrR">2001–2025</span></h2><canvas class="ch" id="chY" height="80"></canvas><div class="note" id="yNote"></div>
     <div id="pressBox" hidden><h2>I giorni del fuoco, secondo i giornali</h2><ol class="src" id="press"></ol></div>
     <h2>Documenti</h2>
     <div class="btns"><button id="bCsv">Elenco particelle (CSV)</button><button id="bGeo">Perimetri (GeoJSON)</button><button onclick="print()">Stampa per l'albo</button></div>
@@ -254,17 +254,18 @@ function dashboard(h) {
     [`Verificare le aree "da verificare"`, `${A.filter(p => p.affidabilita != 'alta').length} aree su coltivi non confermate da EFFIS: possibile mietitura, stoppie o aratura. Serve un sopralluogo o il confronto delle foto prima/dopo.`],
     [`Prevenzione per la prossima estate`, `Pulizia della fascia di 200 m attorno a ${fmt(nb)} edifici e ordinanza sui terreni incolti entro giugno.`]]
     .map(t => `<li>${t[0]}<small>${t[1]}</small></li>`).join('');
-  $('plan').innerHTML = [...A].sort((a, b) => b.E.score - a.E.score).slice(0, 6).map(p => {
+  $('plan').innerHTML = [...B].sort((a, b) => b.E.score - a.E.score).slice(0, 6).map(p => {
     const m = p.E.iv.filter(x => x.k != 'adm')[0] || p.E.iv[0];
     return `<li data-i="${p.id}">Area ${p.id} · ${fmt(p.ha)} ha · ${dTxt(p.dal)}<small>${m ? m.t + ' — ' + m.q : ''}${p.E.costo[1] ? ' · ' + eur(p.E.costo) : ''}</small></li>`; }).join('');
   $('plan').querySelectorAll('li').forEach(li => li.onclick = () => show(+li.dataset.i, true));
-  const mon = Array(12).fill(0); A.forEach(p => mon[+p.dal.slice(5, 7) - 1] += p.ha);
+  const mon = Array(12).fill(0); B.forEach(p => mon[+p.dal.slice(5, 7) - 1] += p.ha);
   bars($('chM'), mon.slice(4, 11), MESI.slice(4, 11), -1, v => fmt(v));
-  const lcT = {}; A.forEach(p => Object.entries(p.lc).forEach(([k, v]) => lcT[k] = (lcT[k] || 0) + v * p.ha));
+  const lcT = {}; B.forEach(p => Object.entries(p.lc).forEach(([k, v]) => lcT[k] = (lcT[k] || 0) + v * p.ha));
   const lcE = Object.entries(lcT).sort((a, b) => b[1] - a[1]);
   $('lcBar').innerHTML = lcE.map(([k, v]) => `<i style="width:${v / ha * 100}%;background:${(LC[k] || ['', '#666'])[1]}"></i>`).join('');
   $('lcLeg').innerHTML = lcE.map(([k, v]) => `<span><i style="background:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${fmt(v)} ha</span>`).join('');
   if (det.length) { bars($('chY'), det, h.years.map(String), yi, v => v);
+    $('yrR').textContent = h.years[0] + '–' + h.years.at(-1);
     $('yNote').textContent = `${D.anno}: ${det[yi]} rilevamenti, media ${fmt(det.reduce((a, b) => a + b) / det.length, 0)} l'anno.${rank == 1 ? ' Massimo della serie.' : ` ${rank}° anno peggiore.`}`; }
 }
 function bars(cv, v, lab, hi, f) {

@@ -1,0 +1,54 @@
+# Lancio primavera 2027 — checklist
+
+Obiettivo: online "per tutti" ad **aprile 2027**, prima che i Comuni approvino il catasto 2026.
+Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ bloccato
+
+## 1. Dati aggiornati (dicembre–gennaio)
+- [x] **C** Validazione bozza Monreale 2023 con EFFIS (accordo 76% boschi, 2% coltivi) ✅
+- [x] **C** Coltivi non confermati "da verificare", esclusi dai totali ✅
+- [x] **C** Script pronti per l'anno in corso (`scripts/firms.py`) ✅
+- [ ] **A** Chiave gratuita NASA FIRMS (solo email): https://firms.modaps.eosdis.nasa.gov/api/map_key/ → salvarla in `.secrets/firms_key` ⛔ *sblocca i due punti sotto*
+- [ ] **C** Storico 2001–2026 (`FINO_A=2026 python3 scripts/history.py`)
+- [ ] **C** Catasto 2026 Monreale + confronto EFFIS
+- [ ] **A+C** Scegliere 3–5 comuni pilota in più (i più colpiti nel 2026) e generarli
+- [ ] **C** Satelliti: dopo lo stop di Suomi NPP (nov 2026) usare NOAA-20/21
+
+## 2. Credibilità (gennaio–febbraio)
+- [ ] **C** Testo richiesta shapefile ufficiali all'Ispettorato Ripartimentale Foreste di Palermo
+- [ ] **A** Inviarla (o farla inviare dal Comune)
+- [ ] **A** Trovare un Comune / Corpo Forestale che verifichi una bozza sul campo → frase "validato con…"
+- [ ] **C** Confronto del nostro indice di pericolo con quello EFFIS (22–28 luglio 2023 e estate 2026)
+- [ ] **C** Pagina Rischio: storico delle previsioni vs focolai reali (quanto ci abbiamo preso)
+
+## 3. Licenze e aspetti legali (gennaio) — possono bloccare il lancio
+- [ ] **C** Immagini Esri: il servizio usato oggi non è documentato per uso pubblico senza chiave. Opzioni: account gratuito ArcGIS con chiave (2 mln tile/mese, scritta "Powered by Esri") **oppure** passare a Sentinel-2 cloudless EOX (CC BY-NC-SA, ok per non commerciale) → **A sceglie**
+- [ ] **C** Attribuzioni complete in mappa e "Metodo": OpenFreeMap/OpenMapTiles/OSM, Copernicus Sentinel, EFFIS, NASA FIRMS, Open-Meteo (CC BY 4.0), adsb.lol (ODbL), Mapzen/Tilezen DEM
+- [ ] **C** Open-Meteo: gratis solo non commerciale e < 10.000 chiamate/giorno → verificare che il cron giornaliero resti sotto
+- [ ] **C** Pagina privacy (nessun tracciamento, nessun cookie) e note legali
+- [ ] **A** Decidere se il progetto resta non commerciale (condiziona EOX e Open-Meteo)
+- [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo, magari rivisto da un legale
+
+## 4. Qualità (febbraio–marzo)
+- [ ] **C** Prove ancora aperte: Storico/Rischio su telefono, clic sul punto nella pagina Evento, messaggio aerei su mobile
+- [ ] **C** iPhone Safari, Android Chrome, Firefox desktop, rete lenta (3G)
+- [ ] **C** Accessibilità: contrasti, tastiera, testi alternativi
+- [ ] **C** Peso pagine: dati > 500 KB da alleggerire (meteo comuni, aerei, EFFIS)
+- [ ] **C** Allarme se l'aggiornamento giornaliero del Rischio fallisce
+- [ ] **A** Giro completo "da utente" su ogni pagina, lista di ritocchi di design
+- [ ] **A** 3–5 tester esterni (un tecnico comunale, un insegnante, un giornalista)
+
+## 5. Comunicazione (marzo)
+- [ ] **A** Dominio (es. firetracker.it / incendisicilia.it) → **C** lo collega a GitHub Pages
+- [ ] **A+C** Pagina "Chi siamo / Per i Comuni": cosa fa, come chiedere il catasto, contatti
+- [ ] **C** Anteprima social (immagine + testo) per ogni pagina
+- [ ] **A** Kit stampa: 3 immagini, 1 video breve, comunicato
+- [ ] **A** Articolo con Balarm, data concordata
+
+## 6. Lancio (aprile)
+- [ ] **C** Blocco modifiche una settimana prima, controllo finale di tutti i link e dati
+- [ ] **A** Uscita stampa + social
+- [ ] **A+C** Prima settimana: raccolta segnalazioni e correzioni rapide
+
+## Dopo il lancio (estate 2027)
+- Previsione e focolai in tempo reale durante la stagione
+- Catasto 2027 automatico a fine stagione per tutti i comuni
