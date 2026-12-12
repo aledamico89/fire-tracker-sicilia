@@ -12,7 +12,8 @@ x0, y0, x1, y1 = shape(d["confine"]).buffer(0.02).bounds
 p = f"data/raw/osm_{SLUG}_places.json"
 if not os.path.exists(p):
     q = f'[out:json][timeout:120];(node["place"~"^(village|hamlet|locality|suburb|isolated_dwelling|neighbourhood)$"]({y0},{x0},{y1},{x1});node["natural"="peak"]["name"]({y0},{x0},{y1},{x1}););out qt;'
-    r = urllib.request.urlopen(urllib.request.Request(os.environ.get("OVERPASS", "https://overpass-api.de") + "/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "fire-tracker-sicilia/0.1"}), timeout=200).read()
+    if "OVERPASS" not in os.environ: raise SystemExit("dati OSM mancanti: overpass-api.de ci ha bloccati, usare un estratto OSM")
+    r = urllib.request.urlopen(urllib.request.Request(os.environ["OVERPASS"] + "/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "fire-tracker-sicilia/0.1"}), timeout=200).read()
     open(p, "wb").write(r)
 pl = [(Point(FW(e["lon"], e["lat"])), re.sub(r"[<>\"`&]", "", e["tags"]["name"]), e["tags"].get("place") or "monte")
       for e in json.load(open(p))["elements"] if e.get("tags", {}).get("name")]

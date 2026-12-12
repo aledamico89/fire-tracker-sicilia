@@ -1,8 +1,8 @@
 """Focolai NASA FIRMS per un anno, in formato CSV come l'archivio per paese.
 Usa l'archivio annuale (modis_2025_Italy.csv) se esiste; per l'anno in corso, non ancora
 archiviato, scarica la Sicilia dall'API "area" con la chiave gratuita FIRMS_KEY
-(https://firms.modaps.eosdis.nasa.gov/api/map_key/), salvata in .secrets/firms_key o nella variabile d'ambiente."""
-import csv, io, os, time, urllib.error, urllib.request
+(https://firms.modaps.eosdis.nasa.gov/api/map_key/), salvata in .secrets/firms_key.json ({"FIRMS_KEY": "..."}) o nella variabile d'ambiente."""
+import csv, io, json, os, time, urllib.error, urllib.request
 from datetime import date, timedelta
 from prepare_data import BBOX, RAW
 
@@ -14,6 +14,7 @@ COLS = ["latitude", "longitude", "brightness", "acq_date", "acq_time", "satellit
 
 def key():
     k = os.environ.get("FIRMS_KEY")
+    if not k and os.path.exists(".secrets/firms_key.json"): k = json.load(open(".secrets/firms_key.json"))["FIRMS_KEY"].strip()
     if not k and os.path.exists(".secrets/firms_key"): k = open(".secrets/firms_key").read().strip()
     return k
 
@@ -30,7 +31,7 @@ def csv_path(s, y):
     b = ",".join(map(str, BBOX)); rows, d, end = [], date(y, 1, 1), min(date(y, 12, 31), date.today())
     while d <= end:
         for src in SRC[s]:  # prima l'archivio definitivo (SP), poi il tempo reale (NRT)
-            t = urllib.request.urlopen(API.format(k=k, src=src, b=b, d=d), timeout=120).read().decode()
+            t = urllib.request.urlopen(urllib.request.Request(API.format(k=k, src=src, b=b, d=d), headers={"User-Agent": "fire-tracker-sicilia"}), timeout=120).read().decode()
             got = [r for r in csv.DictReader(io.StringIO(t)) if "latitude" in r]
             if got: rows += got; break
         d += timedelta(5); time.sleep(.3)
