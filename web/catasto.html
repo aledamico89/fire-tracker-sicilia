@@ -155,7 +155,7 @@ const map = new maplibregl.Map({container:'map', bounds:[[12.93, 37.77], [13.43,
 map.addControl(new maplibregl.NavigationControl(), 'top-right');
 FT.enhance(map);
 new ResizeObserver(() => map.resize()).observe($('map'));
-let D, I = {}, A = [], S = [], sel = null;
+let NAT = true, D, I = {}, A = [], S = [], sel = null;
 const FATTI = {mezzi_aerei:'mezzi aerei', evacuati:'evacuati', case:'edifici danneggiati', edifici:'edifici danneggiati', feriti:'feriti', vittime:'vittime', squadre:'squadre a terra', strade:'strade chiuse', ettari:'ettari dichiarati', cause:'cause'};
 const chips = f => Object.entries(f || {}).filter(([, v]) => v).map(([k, v]) => `<span>${FATTI[k] || k.replace(/_/g, ' ')}: ${v}</span>`).join('');
 const art = a => `<li><b>${dt(a.data)} · ${a.testata}</b> — ${a.sintesi} <a href="${a.url}" target="_blank" rel="noopener noreferrer" title="${a.titolo}">[${a.n}]</a>${a.match == 'probabile' ? ' <span class="sub">(corrispondenza probabile)</span>' : ''}<div class="chips">${chips(a.fatti)}</div></li>`;
@@ -191,7 +191,7 @@ Promise.all([fetch(`data/catasto_${C}_${Y}.json`).then(r => r.json()), fetch(`da
   fetch('data/history.json').then(r => r.json()), fetch(`data/stampa_${C}_${Y}.json`).then(r => r.ok ? r.json() : []).catch(() => [])]).then(([d, im, h, st]) => {
   S = clean(st).filter(a => /^https:\/\//.test(a.url)).sort((a, b) => a.data < b.data ? -1 : 1); S.forEach((a, i) => a.n = i + 1);
   d.features.forEach(f => f.properties = clean(f.properties)); d.comune = esc(d.comune); h.comuni.forEach(c => c[0] = esc(c[0]));
-  D = d; I = clean(im.aree);
+  D = d; I = clean(im.aree); NAT = im.natura_ok !== false;
   D.features.forEach(f => { f.properties.E = est(f.properties, I[f.properties.id]); });
   const sc = D.features.map(f => f.properties.E.score).sort((a, b) => b - a);
   const tA = sc[Math.min(9, sc.length - 1)], tM = sc[Math.min(39, sc.length - 1)];
@@ -246,11 +246,11 @@ function dashboard(h) {
     [fmt(nb), 'edifici esposti', `${fmt(inB)} dentro le aree`], [fmt(urg), 'ha di versanti a rischio', 'erosione e colate di fango'],
     [`${fmt(co2[0] / 1e3, 0)}–${fmt(co2[1] / 1e3, 0)} mila t`, 'CO₂ emessa', `come ${fmt(co2[0] / PAR.auto.v / 1e3, 0)}–${fmt(co2[1] / PAR.auto.v / 1e3, 0)} mila auto in un anno`],
     [eur(danno), 'danno a boschi e macchia', 'ordine di grandezza'], [eur(costo), 'costo interventi proposti', 'stabilizzazione, ripristino, prevenzione'],
-    [fmt(skm, 0) + ' km', 'di strade entro 100 m', `${n2k.size} siti Natura 2000 toccati`]]
+    [fmt(skm, 0) + ' km', 'di strade entro 100 m', NAT ? `${n2k.size} siti Natura 2000 toccati` : 'aree protette: dato non ancora disponibile']]
     .map(k => `<div><b>${k[0]}</b><small>${k[1]}</small><small>${k[2]}</small></div>`).join('');
   const pc = sum(p => p.n_particelle || 0);
   $('todo').innerHTML = [
-    [`Approvare il catasto ${D.anno} delle aree percorse dal fuoco`, `${A.filter(p => p.vincolo).length} aree con vincolo, ${fmt(pc)} particelle individuate. Pubblicazione all'albo e osservazioni per 30 giorni.`],
+    [`Approvare il catasto ${D.anno} delle aree percorse dal fuoco`, `${A.filter(p => p.vincolo).length} aree con vincolo, ${A.some(p => p.n_particelle != null) ? fmt(pc) + ' particelle individuate' : 'particelle da estrarre'}. Pubblicazione all'albo e osservazioni per 30 giorni.`],
     [`Ordinanza di divieto di pascolo e caccia`, `${fmt(haV)} ha di boschi e pascoli, per 10 anni.`],
     [`Mettere in sicurezza i versanti prima delle piogge`, `${fmt(urg)} ha ripidi e bruciati gravemente: ${eur(sum2(p => p.E.iv.find(x => x.k == 'urg' && x.c)?.c || [0, 0]))}.`],
     [`Controllare strade ed edifici esposti`, `${fmt(skm, 0)} km di strade e ${fmt(nb)} edifici: caduta massi, fango, alberi pericolanti.`],
@@ -332,7 +332,7 @@ function show(id, fly) {
       : `<p class="sub">Prevalgono coltivi (bosco e pascolo ${Math.round(p.bosco_pascolo * 100)}%): vincoli da valutare particella per particella.</p>`}
     <h2>Copertura del suolo</h2><div class="bar">${lc.map(([k, v]) => `<i style="width:${v * 100}%;background:${(LC[k] || ['', '#666'])[1]}"></i>`).join('')}</div>
     <div class="legend">${lc.map(([k, v]) => `<span><i style="background:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${Math.round(v * 100)}%</span>`).join('')}</div>
-    <h2>Particelle catastali (${p.n_particelle || 0})</h2>${R ? `<div class="parc">${Object.entries(fogli).map(([fg, ps]) => `<b>Foglio ${fg}</b>: ${ps.join(', ')}`).join('<br>') || 'nessuna'}</div>` : lockBox()}`;
+    <h2>Particelle catastali${p.n_particelle == null ? '' : ` (${p.n_particelle})`}</h2>${p.n_particelle == null ? '<p>Non ancora estratte per questa bozza.</p>' : R ? `<div class="parc">${Object.entries(fogli).map(([fg, ps]) => `<b>Foglio ${fg}</b>: ${ps.join(', ')}`).join('<br>') || 'nessuna'}</div>` : lockBox()}`;
   $('card').style.display = 'block'; $('card').scrollTop = 0;
 }
 function hide() { $('card').style.display = 'none'; if (sel) map.setFeatureState({source:'a', id:sel}, {sel:false}); sel = null; }
@@ -409,7 +409,7 @@ function rows() {
 }
 function dl(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); }
 const AVV = 'BOZZA SPERIMENTALE da dati satellitari (Sentinel-2, NASA FIRMS) - non è il catasto ufficiale del Comune - da validare con i rilievi del Corpo Forestale';
-$('bCsv').onclick = () => R ? csv() : ask(csv);
+$('bCsv').onclick = () => A.every(p => p.n_particelle == null) ? alert('Particelle catastali non ancora estratte per questa bozza.') : R ? csv() : ask(csv);
 const csv = () => dl(`catasto_incendi_${C}_${Y}.csv`, '﻿' + AVV + '\n' + rows().map(r => r.join(';')).join('\n'), 'text/csv');
 $('bGeo').onclick = () => dl(`aree_percorse_${C}_${Y}.geojson`, JSON.stringify({type:'FeatureCollection', avviso:AVV, features:D.features.map(f => ({...f, properties:{...f.properties, E:undefined}}))}), 'application/geo+json');
 function printable() {
