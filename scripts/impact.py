@@ -1,6 +1,6 @@
 """Impatto fisico di ogni area bruciata: pendenze (Copernicus DEM 30 m), edifici e strade (OpenStreetMap),
 aree protette (Natura 2000, EEA). Uso: python3 scripts/impact.py monreale 2023 → web/data/impatto_<comune>_<anno>.json"""
-import json, os, re, sys, urllib.parse, urllib.request
+import json, os, re, sys, urllib.error, urllib.parse, urllib.request
 import numpy as np, rasterio
 from rasterio.merge import merge
 from rasterio.features import rasterize
@@ -19,20 +19,23 @@ G = {f["properties"]["id"]: shape(f["geometry"]) for f in d["features"]}
 x0, y0, x1, y1 = shape(d["confine"]).buffer(0.01).bounds
 
 def overpass(q, name):
+    # Solo dati OSM già in locale. I server pubblici Overpass non vanno più interrogati: overpass-api.de
+    # ha bloccato le nostre richieste (12/12/2026). Per nuovi comuni usare un estratto OSM (Geofabrik).
     p = f"{RAW}/osm_{SLUG}_{name}.json"
-    if not os.path.exists(p):
-        body = urllib.parse.urlencode({"data": f"[out:json][timeout:300];{q}"}).encode()
-        for i, srv in enumerate(["https://overpass-api.de", "https://overpass.kumi.systems", "https://overpass.private.coffee", "https://overpass-api.de"]):
-            try:
-                r = urllib.request.urlopen(urllib.request.Request(srv + "/api/interpreter", body, UA), timeout=400).read(); open(p, "wb").write(r); break
-            except Exception as e:
-                print("overpass", srv, e); __import__("time").sleep(20)
+    if not os.path.exists(p): raise SystemExit(f"manca {p}: va creato da un estratto OSM, non da Overpass")
     return json.load(open(p))["elements"]
 
-bb = f"({y0},{x0},{y1},{x1})"
-bld = [Point(FW(e["center"]["lon"], e["center"]["lat"])) for e in overpass(f'way["building"]{bb};out center qt;', "buildings") if "center" in e]
+# solo i riquadri attorno alle aree bruciate (+~500 m), uniti se si toccano: query leggere anche per le città
+B = sorted(g.buffer(0.005).bounds for g in G.values())
+box = []
+for b in B:
+    for i, c in enumerate(box):
+        if b[0] <= c[2] and c[0] <= b[2] and b[1] <= c[3] and c[1] <= b[3]: box[i] = (min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3])); break
+    else: box.append(b)
+q = lambda f: "(" + "".join(f"{f}({b[1]:.4f},{b[0]:.4f},{b[3]:.4f},{b[2]:.4f});" for b in box) + ")"
+bld = [Point(FW(e["center"]["lon"], e["center"]["lat"])) for e in overpass(q('way["building"]') + ";out center qt;", "buildings") if "center" in e]
 rd = [(LineString([FW(p["lon"], p["lat"]) for p in e["geometry"]]), e["tags"]) for e in
-      overpass(f'way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"]{bb};out geom qt;', "roads") if len(e.get("geometry", [])) > 1]
+      overpass(q('way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"]') + ";out geom qt;", "roads") if len(e.get("geometry", [])) > 1]
 bt, rt = STRtree(bld), STRtree([r[0] for r in rd])
 print("edifici", len(bld), "strade", len(rd))
 
@@ -43,7 +46,11 @@ if not os.path.exists(p):
     for lay in (0, 1, 2):
         q = urllib.parse.urlencode({"geometry": f"{x0},{y0},{x1},{y1}", "geometryType": "esriGeometryEnvelope", "inSR": 4326, "outSR": 4326,
                                     "spatialRel": "esriSpatialRelIntersects", "outFields": "SITECODE,SITENAME,SITETYPE", "f": "geojson"})
-        nat += json.load(urllib.request.urlopen(f"https://bio.discomap.eea.europa.eu/arcgis/rest/services/ProtectedSites/Natura2000Sites/MapServer/{lay}/query?{q}", timeout=120))["features"]
+        for k in range(5):  # il server EEA a volte risponde 503
+            try: nat += json.load(urllib.request.urlopen(f"https://bio.discomap.eea.europa.eu/arcgis/rest/services/ProtectedSites/Natura2000Sites/MapServer/{lay}/query?{q}", timeout=120))["features"]; break
+            except urllib.error.HTTPError as e:
+                if k == 4: raise
+                print("EEA", e.code); __import__("time").sleep(60)
     json.dump(nat, open(p, "w"))
 nat = [(stransform(FW, shape(f["geometry"])).buffer(0), f["properties"]) for f in json.load(open(p))]
 print("siti Natura 2000", len({n[1]["SITECODE"] for n in nat}))

@@ -18,7 +18,7 @@
 #side{top:16px;left:16px;bottom:16px;width:390px}#card{top:16px;right:56px;bottom:16px;width:400px;display:none}
 h1{font-size:16px;margin:0 0 2px}h1 span{color:var(--fire)}nav{font-size:12px;margin-bottom:10px}nav a{color:var(--mut);text-decoration:none;margin-right:10px}nav a.on{color:var(--txt);border-bottom:2px solid var(--fire)}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 8px;font-weight:600}
-.sub{color:var(--mut);font-size:12px}.lead{font-size:15px;line-height:1.5;margin:8px 0 4px}.lead b{color:var(--hot)}
+.sub{color:var(--mut);font-size:12px}.selC{font:600 15px/1.3 inherit;color:var(--txt);background:#1a1b1f;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-right:2px;cursor:pointer}.lead{font-size:15px;line-height:1.5;margin:8px 0 4px}.lead b{color:var(--hot)}
 .tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0 4px}.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:7px;cursor:pointer;font:inherit;font-size:12px}.tabs button.on{background:#2a2c31;color:var(--txt)}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:#1a1b1f;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.2}.kpi small{color:var(--mut);font-size:11px;display:block}
 canvas.ch{width:100%;display:block}
@@ -198,11 +198,14 @@ Promise.all([fetch(`data/catasto_${C}_${Y}.json`).then(r => r.json()), fetch(`da
   D.features.forEach(f => { const s = f.properties.E.score; f.properties.prio = s >= tA && s > 5 ? 'alta' : s >= tM && s > 2 ? 'media' : 'bassa'; });
   A = D.features.map(f => f.properties);
   document.title = `Dopo l'Incendio — ${d.comune} ${d.anno}`;
-  $('head').innerHTML = `<b style="color:var(--txt);font-size:15px">${d.comune} · ${d.anno}</b> — cosa ha bruciato, che danni ha fatto, cosa fare ora`;
+  $('head').innerHTML = `<select id="selC" class="selC" aria-label="Comune e anno"><option>${d.comune} · ${d.anno}</option></select> — cosa ha bruciato, che danni ha fatto, cosa fare ora`;
+  fetch('data/catasti.json').then(r => r.json()).then(L => {
+    $('selC').innerHTML = L.flatMap(x => Object.entries(x.anni).map(([y, ha]) => `<option value="${x.c}|${y}"${x.c == C && y == Y ? ' selected' : ''}>${x.nome} · ${y}</option>`)).join('');
+    $('selC').onchange = e => { const [c, y] = e.target.value.split('|'); location.search = `?c=${c}&y=${y}`; }; }).catch(() => {});
   dashboard(h);
   if (S.length) { $('pressBox').hidden = false; $('press').innerHTML = S.map(art).join('') + `<li style="border:0"><span class="sub">Fonti</span>${bib(S)}</li>`; }
   $('mTh').textContent = d.metodo.soglia_dnbr; $('mD').textContent = d.metodo.dist_focolaio_m; $('mA').textContent = fmt(d.metodo.area_min_ha, 1);
-  const V = d.validazione; $('mEf').innerHTML = V ? `EFFIS, il servizio europeo Copernicus per gli incendi, pubblica i perimetri delle aree bruciate oltre circa 30 ha (linea tratteggiata azzurra). Nel comune EFFIS conta <b>${fmt(V.ha_effis)} ha</b>; la nostra bozza ne copre il <b>${Math.round(V.effis_coperto * 100)}%</b>. Su boschi e pascoli coincidiamo al <b>${Math.round(V.accordo_boschi * 100)}%</b>, sui coltivi solo al <b>${Math.round(V.accordo_coltivi * 100)}%</b>: lì il segnale è quasi sempre mietitura, stoppie o aratura. Per questo un'area su coltivi resta "da verificare", esclusa dai totali, finché EFFIS non ne conferma almeno il ${Math.round(V.soglia * 100)}%. Le aree sotto i 30 ha non sono in EFFIS: lì il confronto non dice nulla.` : 'Confronto non disponibile.';
+  const V = d.validazione; $('mEf').innerHTML = V ? `EFFIS, il servizio europeo Copernicus per gli incendi, pubblica i perimetri delle aree bruciate (linea tratteggiata azzurra). Nel comune EFFIS conta <b>${fmt(V.ha_effis)} ha</b>; la nostra bozza ne copre il <b>${Math.round(V.effis_coperto * 100)}%</b>. Su boschi e pascoli coincidiamo al <b>${Math.round(V.accordo_boschi * 100)}%</b>, sui coltivi solo al <b>${Math.round(V.accordo_coltivi * 100)}%</b>: lì il segnale è quasi sempre mietitura, stoppie o aratura. Per questo un'area su coltivi resta "da verificare", esclusa dai totali, finché EFFIS non ne conferma almeno il ${Math.round(V.soglia * 100)}%. Boschi e pascoli restano nei totali anche senza riscontro EFFIS. Sugli incendi piccoli EFFIS è meno completo: lì un mancato riscontro pesa meno.` : 'Confronto non disponibile.';
   $('pTab').innerHTML = Object.entries(PAR).map(([k, p]) => `<tr><td>${p.u}<br><span style="color:var(--mut)">${p.f}</span></td><td>${p.v ? (Array.isArray(p.v) ? p.v.map(x => fmt(x)).join('–') : fmt(p.v, 1)) : 'per classe'}<br><span class="tag ${p.a == 'alta' ? 'pB' : p.a == 'media' ? 'pM' : 'pA'}">${p.a}</span></td></tr>`).join('');
   $('onlyV').onchange = $('onlyP').onchange = list; list(); printable();
   const layers = () => {
@@ -235,11 +238,11 @@ function dashboard(h) {
   const rank = det.length ? det.filter(v => v > det[yi]).length + 1 : 0;
   const haX = A.reduce((s, p) => s + (p.affidabilita == 'alta' ? 0 : p.ha), 0), V = D.validazione;
   const big = [...B].sort((a, b) => b.ha - a.ha)[0];
-  $('lead').innerHTML = `Nel ${D.anno} il fuoco ha percorso <b>${fmt(ha)} ettari</b> (stima confermata) a ${D.comune}, il <b>${fmt(ha / comHa * 100, 0)}% del territorio comunale</b>${rank == 1 ? ', <b>l\'anno peggiore dal 2001</b>' : ''}. ` +
+  $('lead').innerHTML = `Nel ${D.anno} il fuoco ha percorso <b>${fmt(ha)} ettari</b> (stima) a ${D.comune}, il <b>${fmt(ha / comHa * 100, 0)}% del territorio comunale</b>${rank == 1 ? ', <b>l\'anno peggiore dal 2001</b>' : ''}. ` +
     (haX ? `Altri ${fmt(haX)} ha su coltivi non sono confermati da EFFIS: probabilmente mietitura, stoppie o arature, esclusi dai totali. ` : '') +
     `L'incendio più esteso è iniziato il ${dTxt(big.dal)} (${fmt(big.ha)} ha). <b>${fmt(haV)} ettari</b> sono boschi e pascoli: lì scattano i vincoli di legge. ` +
     (Object.keys(I).length ? `${fmt(nb)} edifici si trovano dentro o a meno di 200 m dalle aree bruciate e ${fmt(urg)} ettari di versanti ripidi sono ora esposti a erosione e frane.` : '');
-  $('kpi').innerHTML = [[fmt(ha), 'ettari bruciati', `${B.length} aree confermate`], [fmt(haX), 'ha da verificare', `${A.length - B.length} aree su coltivi`], [fmt(haV), 'ha di boschi e pascoli', 'soggetti a vincolo'],
+  $('kpi').innerHTML = [[fmt(ha), 'ettari bruciati', `${B.length} aree: boschi, pascoli o confermate da EFFIS`], [fmt(haX), 'ha da verificare', `${A.length - B.length} aree su coltivi`], [fmt(haV), 'ha di boschi e pascoli', 'soggetti a vincolo'],
     [fmt(nb), 'edifici esposti', `${fmt(inB)} dentro le aree`], [fmt(urg), 'ha di versanti a rischio', 'erosione e colate di fango'],
     [`${fmt(co2[0] / 1e3, 0)}–${fmt(co2[1] / 1e3, 0)} mila t`, 'CO₂ emessa', `come ${fmt(co2[0] / PAR.auto.v / 1e3, 0)}–${fmt(co2[1] / PAR.auto.v / 1e3, 0)} mila auto in un anno`],
     [eur(danno), 'danno a boschi e macchia', 'ordine di grandezza'], [eur(costo), 'costo interventi proposti', 'stabilizzazione, ripristino, prevenzione'],
@@ -301,7 +304,7 @@ function show(id, fly) {
   const when = p.dal == p.al ? `il ${dTxt(p.dal)}` : `tra il ${dTxt(p.dal)} e il ${dTxt(p.al)}`;
   const story = [
     `<p>${when.charAt(0).toUpperCase() + when.slice(1)} ${p.dal.slice(0, 4)} il fuoco ha percorso <b>${fmt(p.ha, 1)} ettari</b>${im ? `, tra ${im.quota[0]} e ${im.quota[1]} m di quota` : ''}. Prima dell'incendio c'erano soprattutto ${lcTxt}. I satelliti hanno registrato ${p.focolai} punti di fuoco.</p>`,
-    `<p>Gravità <b>${p.gravita}</b>: ${GR_TXT[p.gravita]}.${p.affidabilita != 'alta' ? ' <span style="color:var(--hot)">Area su coltivi non confermata da EFFIS: il segnale può essere mietitura, stoppie o aratura, va verificato con le immagini.</span>' : ''}${p.effis != null ? ` EFFIS (Copernicus) ne conferma il ${Math.round(p.effis * 100)}%${p.ha < 30 && !p.effis ? ', ma non rileva aree sotto i 30 ha' : ''}.` : ''}</p>`,
+    `<p>Gravità <b>${p.gravita}</b>: ${GR_TXT[p.gravita]}.${p.affidabilita != 'alta' ? ' <span style="color:var(--hot)">Area su coltivi non confermata da EFFIS: il segnale può essere mietitura, stoppie o aratura, va verificato con le immagini.</span>' : ''}${p.effis != null ? ` EFFIS (Copernicus) ne conferma il ${Math.round(p.effis * 100)}%${p.ha < 30 && !p.effis ? ', ma sugli incendi piccoli è meno completo' : ''}.` : ''}</p>`,
     im ? `<p>${im.pend_ripida_pct > .2 ? `<b>Il ${Math.round(im.pend_ripida_pct * 100)}% dell'area ha pendenze oltre il 30%</b> (media ${fmt(im.pend_media)}%): senza vegetazione, le prime piogge possono portare via il suolo e causare colate di fango a valle.` : `Pendenze moderate (media ${fmt(im.pend_media)}%): rischio di erosione contenuto.`}
       ${E.nb ? ` <b>${im.edifici_dentro} edifici dentro l'area e ${im.edifici_200m} a meno di 200 m</b>: è la fascia di interfaccia tra vegetazione e abitato, la più pericolosa per le persone.` : ' Nessun edificio nelle vicinanze.'}
       ${im.strade_km > .2 ? ` Coinvolge ${fmt(im.strade_km, 1)} km di strade (${im.strade.filter(n => !/^strade /.test(n)).concat(im.strade.filter(n => /^strade /.test(n))).slice(0, 3).join(', ')}).` : ''}

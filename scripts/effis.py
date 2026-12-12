@@ -33,7 +33,11 @@ def raster(geoms):
     return S
 
 url = WFS.format(y=YEAR, b=f"{X0:.4f},{Y0:.4f},{X1:.4f},{Y1:.4f}")
-E = json.load(urllib.request.urlopen(url, timeout=120))["features"]
+try: E = json.load(urllib.request.urlopen(url, timeout=120))["features"]
+except Exception: E = []
+if not E:  # anno in corso: non ha ancora un layer suo, sta nel layer generale con gli altri anni
+    E = json.load(urllib.request.urlopen(url.replace(f"poly.{YEAR}", "poly"), timeout=120))["features"]
+E = [f for f in E if f["properties"]["FIREDATE"][:4] == YEAR]
 C = raster([d["confine"]]); e = raster([f["geometry"] for f in E]) & C
 ha = lambda s: round(len(s) * R * R / 1e4)
 r5 = lambda g: {"type": g["type"], "coordinates": json.loads(json.dumps(g["coordinates"]), parse_float=lambda v: round(float(v), 5))}
