@@ -1,4 +1,4 @@
-"""Storico incendi Sicilia 2001-2025 da NASA FIRMS MODIS (serie omogenea).
+"""Storico incendi Sicilia dal 2001 da NASA FIRMS MODIS (serie omogenea).
 Scrive web/data/history.json e web/data/comuni.geojson. Richiede analysis.py (confini comuni in data/raw)."""
 import csv, json, os, urllib.request, urllib.parse
 from collections import defaultdict
@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from analysis import get, inside
 from prepare_data import BBOX, RAW, OUT
 
-YEARS = list(range(2001, 2026))
+YEARS = list(range(2001, int(os.environ.get("FINO_A", 2025)) + 1))  # FINO_A=2026 per l'anno in corso (serve FIRMS_KEY)
 URL = "https://firms.modaps.eosdis.nasa.gov/data/country/modis/{y}/modis_{y}_Italy.csv"
 GAP_DAYS, CELL = 3, 0.02  # innesco = nessun focolaio entro ~2 km nei 3 giorni precedenti
 
@@ -46,8 +46,8 @@ if __name__ == "__main__":
         return cache[k]
     det = []; skipped = defaultdict(int)
     for y in YEARS:
-        p = f"{RAW}/modis_{y}_Italy.csv"
-        if not os.path.exists(p): urllib.request.urlretrieve(URL.format(y=y), p)
+        from firms import csv_path
+        p = csv_path("modis", y)
         for r in csv.DictReader(open(p)):
             lon, lat = float(r["longitude"]), float(r["latitude"])
             if not (BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]): continue

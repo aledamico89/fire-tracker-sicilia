@@ -56,7 +56,7 @@ details{margin-top:12px;color:var(--mut);font-size:12px}summary{cursor:pointer;c
 <div id="card" class="panel">
   <h3 id="cName"></h3><div class="sub" id="cSub"></div>
   <div class="kv">
-    <div><b id="kIgn"></b><small>inneschi stimati 2001–2025</small></div>
+    <div><b id="kIgn"></b><small>inneschi stimati <span class="yrR">2001–2025</span></small></div>
     <div><b id="kYrs"></b><small>anni con incendi su 25</small></div>
     <div><b id="kLast"></b><small>ultimo anno con incendi</small></div>
     <div><b id="kRank"></b><small>posizione in Sicilia (inneschi)</small></div>
@@ -90,7 +90,7 @@ Promise.all([fetch('data/history.json').then(r => r.json()), fetch('data/comuni.
   $('sDet').textContent = nf(H.det.reduce((a, b) => a + b));
   $('sIgn').textContent = nf(H.ign.reduce((a, b) => a + b));
   $('sRec').textContent = nf(H.cells.filter(c => c[2] >= 5).length);
-  const yl = H.years.map(y => y % 5 === 0 && y < 2025 ? y : ''), drawAll = () => {
+  const yl = H.years.map(y => y % 5 === 0 && y < H.years.at(-1) ? y : ''), drawAll = () => {
     bars($('cYear'), H.ign, yl);
     bars($('cMonth'), H.month, ['G','F','M','A','M','G','L','A','S','O','N','D']);
     bars($('cWday'), H.wday, ['lun','mar','mer','gio','ven','sab','dom'], -1);
@@ -127,7 +127,7 @@ Promise.all([fetch('data/history.json').then(r => r.json()), fetch('data/comuni.
     sel = i; map.setFeatureState({source:'com', id:i}, {sel:true});
     const c = C[i], yrs = c[3].filter(v => v).length, lastI = c[3].map(v => v > 0).lastIndexOf(true);
     $('cName').textContent = c[0]; $('cSub').textContent = `Provincia ${c[1]}` + (c[2] ? ` · ${nf(c[2])} residenti` : '');
-    $('kIgn').textContent = nf(c[4]); $('kYrs').textContent = yrs; $('kLast').textContent = lastI >= 0 ? H.years[lastI] : '–';
+    $('kIgn').textContent = nf(c[4]); document.querySelectorAll('.yrR').forEach(e => e.textContent = H.years[0] + '–' + H.years.at(-1)); $('kYrs').textContent = yrs; $('kLast').textContent = lastI >= 0 ? H.years[lastI] : '–';
     $('kRank').textContent = c[4] ? rank.indexOf(i) + 1 + 'º su ' + C.length : '–';
     $('card').style.display = 'block'; bars($('cCom'), c[3], yl);
   }
