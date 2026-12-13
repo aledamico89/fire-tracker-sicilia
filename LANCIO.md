@@ -21,8 +21,9 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **C** Satelliti: dopo lo stop di Suomi NPP (nov 2026) usare NOAA-20/21
 
 ## 2. Credibilità (gennaio–febbraio)
-- [ ] **C** Testo richiesta shapefile ufficiali all'Ispettorato Ripartimentale Foreste di Palermo
-- [ ] **A** Inviarla (o farla inviare dal Comune)
+- [x] **C** Testo richiesta shapefile ufficiali (Ispettorati di Palermo, Agrigento e Siracusa) ✅
+- [ ] **A** Completarla, firmarla e inviarla via PEC a comando.corpo.forestale@certmail.regione.sicilia.it (unica per tutti gli Ispettorati); risposta entro 30 giorni, max 60 (o farla inviare dal Comune)
+- [ ] **C** Perimetri ufficiali 2026: attesi entro il 1° aprile 2027 (per il 2025 la scadenza era il 1° aprile 2026) → confronto prima del lancio
 - [ ] **A** Trovare un Comune / Corpo Forestale che verifichi una bozza sul campo → frase "validato con…"
 - [ ] **C** Confronto del nostro indice di pericolo con quello EFFIS (22–28 luglio 2023 e estate 2026)
 - [ ] **C** Pagina Rischio: storico delle previsioni vs focolai reali (quanto ci abbiamo preso)
