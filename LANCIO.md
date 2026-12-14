@@ -36,7 +36,8 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **A** Farla rivedere da un avvocato, insieme all'avviso "non è il catasto ufficiale"
 - [x] **C** Sicurezza del codice: librerie ospitate nel sito, script estranei bloccati, versioni bloccate ✅
 - [ ] **A** Verifica in due passaggi attiva su GitHub
-- [ ] **A** Statistiche: creare un account GoatCounter (poi aggiornare la pagina privacy)
+- [x] Link verso alessiodamico.com con parametri UTM, al posto della mail
+- [ ] **A** Statistiche: aggiungere il sito in Umami (già usato su alessiodamico.com) e dare a C il Website ID; se il piano gratuito ammette un solo sito, GoatCounter. Poi **C** aggiorna CSP e pagina privacy
 - [ ] **A** Decidere se ripulire la cronologia pubblica (email e vecchie particelle di Monreale)
 - [ ] **A** Decidere se il progetto resta non commerciale (condiziona EOX e Open-Meteo)
 - [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo, magari rivisto da un legale

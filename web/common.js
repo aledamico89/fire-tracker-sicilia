@@ -6,7 +6,7 @@
     const nav = document.createElement('nav'); nav.className = 'ft-nav'; nav.setAttribute('aria-label', 'Sezioni');
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
-    foot.innerHTML = `© 2026 <a href="https://alessiodamico.com" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design<br>` +
+    foot.innerHTML = `© 2026 <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=footer" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design<br>` +
       `Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti<br><a href="note.html">Privacy e note legali</a>`;
     document.body.append(nav); setTimeout(() => document.body.classList.add('ft-ready'), 1500);
     // telefono: il pannello dati diventa una scheda dal basso (nella pagina evento è l'analisi; il pannello livelli resta in alto)
@@ -50,7 +50,7 @@ window.FT = {
     h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   },
   sat: {type:'raster', tileSize:256, maxzoom:19, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-    attribution:'Immagini © Esri, Maxar, Earthstar Geographics · <a href="https://alessiodamico.com" target="_blank">Alessio D\'Amico</a>'},
+    attribution:'Immagini © Esri, Maxar, Earthstar Geographics · <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=mappa" target="_blank">Alessio D\'Amico</a>'},
   // ricerca comune: campo con suggerimenti sotto il titolo del pannello; pick(i) apre la scheda
   search(map, names, G, pick) {
     const box = document.createElement('div'); box.className = 'ft-search';
