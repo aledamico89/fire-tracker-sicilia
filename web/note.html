@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://firetracker-sicilia.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy e note legali · Fire Tracker Sicilia</title>
 <link rel="stylesheet" href="common.css">
@@ -13,6 +13,7 @@ main{max-width:680px;margin:0 auto;padding:88px 20px 60px}
 h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:38px 0 8px}h3{font-size:16px;margin:22px 0 4px}
 p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;font-size:14px}
 .box{border:1px solid #6b5520;background:#221d10;border-radius:10px;padding:14px 16px;margin:20px 0}
+#gcopt{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;margin:6px 0;border:1px solid #6b5520;border-radius:8px;background:#221d10;color:inherit;cursor:pointer}#gcopt:focus-visible{outline:2px solid #ff9a4d;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@ p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;fon
 </ul>
 
 <h2 id="privacy">Privacy</h2>
-<p><b>In breve:</b> il sito non imposta cookie, non ti chiede di registrarti, non fa profilazione e non mostra pubblicità.</p>
+<p><b>In breve:</b> il sito non imposta cookie, non ti chiede di registrarti, non fa profilazione e non mostra pubblicità. Conta le visite in forma anonima.</p>
 
 <h3>Titolare del trattamento</h3>
 <p>Alessio D'Amico, raggiungibile dalla <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=note-privacy#contact" target="_blank" rel="noopener">pagina contatti</a>.</p>
@@ -73,17 +74,22 @@ p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;fon
 </ul>
 <p>Dalle immagini richieste questi fornitori possono dedurre quale zona della mappa stai guardando. Chi cura il sito non riceve gli indirizzi IP dei visitatori.</p>
 
+<h3>Statistiche delle visite</h3>
+<p>Per sapere quanto e come viene usato il sito uso <b>GoatCounter</b>, gestito da Martin Tournoij (Irlanda) su server in Finlandia e Germania: <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">informativa</a>. Registra la pagina aperta, il sito o la campagna da cui arrivi, il tipo di browser e di sistema, la lingua, la larghezza dello schermo e la zona geografica approssimativa.</p>
+<p>Non usa cookie. Secondo la sua documentazione, l'indirizzo IP e i dati completi del browser servono a non contare due volte la stessa visita: restano in memoria al massimo 8 ore e non vengono salvati. Io vedo solo dati complessivi, che non permettono di riconoscerti.</p>
+<p><span id="gcst" role="status"></span> <button id="gcopt" type="button">Non contare le mie visite</button></p>
+
 <h3>Cosa resta sul tuo dispositivo</h3>
-<p>Il nome del comune che cerchi e la chiave di accesso agli elenchi riservati sono elaborati solo nel tuo browser: non vengono inviati né salvati.</p>
+<p>Se scegli di non essere contato, il browser salva solo questa preferenza. Il nome del comune che cerchi e la chiave di accesso agli elenchi riservati sono elaborati solo nel tuo browser: non vengono inviati né salvati.</p>
 
 <h3>Se mi contatti</h3>
 <p>Il tuo indirizzo e il contenuto del messaggio sono usati solo per risponderti e gestire la segnalazione, e conservati per il tempo necessario.</p>
 
 <h3>Base giuridica e trasferimenti</h3>
-<p>Il trattamento si basa sul legittimo interesse a far funzionare il sito in modo sicuro e a rispondere a chi scrive (art. 6, par. 1, lett. f del GDPR). Alcuni fornitori trattano i dati fuori dall'Unione Europea, con le garanzie descritte nelle loro informative.</p>
+<p>Il trattamento si basa sul legittimo interesse a far funzionare il sito in modo sicuro, a sapere quanto viene usato e a rispondere a chi scrive (art. 6, par. 1, lett. f del GDPR). Alcuni fornitori trattano i dati fuori dall'Unione Europea, con le garanzie descritte nelle loro informative.</p>
 
 <h3>I tuoi diritti</h3>
-<p>Puoi chiedere accesso, rettifica, cancellazione o limitazione dei tuoi dati e opporti al trattamento (articoli 15-22 del GDPR), scrivendo all'indirizzo qui sopra. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+<p>Puoi chiedere accesso, rettifica, cancellazione o limitazione dei tuoi dati e opporti al trattamento (articoli 15-22 del GDPR), scrivendo dalla pagina contatti indicata sopra. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 </main>
 </body>
 </html>
