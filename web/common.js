@@ -7,11 +7,11 @@
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
     foot.innerHTML = `© 2026 <a href="https://alessiodamico.com" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design<br>` +
-      `Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti`;
+      `Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti<br><a href="note.html">Privacy e note legali</a>`;
     document.body.append(nav); setTimeout(() => document.body.classList.add('ft-ready'), 1500);
     // telefono: il pannello dati diventa una scheda dal basso (nella pagina evento è l'analisi; il pannello livelli resta in alto)
     const ana = document.querySelector('#ana'), side = document.querySelector('#side'), sheet = ana || side, card = document.querySelector('#card'), bar = document.querySelector('#bar');
-    (sheet || document.body).append(foot);
+    (sheet || document.querySelector('main') || document.body).append(foot);
     if (ana && side) side.classList.add('ft-sheet-top');
     const fit = () => document.body.style.setProperty('--ft-bottom', bar && matchMedia('(max-width:700px)').matches ? Math.round(innerHeight - bar.getBoundingClientRect().top + 6) + 'px' : '0px');
     fit(); addEventListener('resize', fit);
