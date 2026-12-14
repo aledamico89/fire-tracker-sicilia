@@ -29,7 +29,8 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **C** Pagina Rischio: storico delle previsioni vs focolai reali (quanto ci abbiamo preso)
 
 ## 3. Licenze e aspetti legali (gennaio) — possono bloccare il lancio
-- [ ] **C** Immagini Esri: il servizio usato oggi non è documentato per uso pubblico senza chiave. Opzioni: account gratuito ArcGIS con chiave (2 mln tile/mese, scritta "Powered by Esri") **oppure** passare a Sentinel-2 cloudless EOX (CC BY-NC-SA, ok per non commerciale) → **A sceglie**
+- [ ] Immagini di sfondo: scelto il confronto Esri / EOX, termini Esri verificati il 14/12/2026 (contratto E204 del 21/11/2025). Siti pubblici, commerciali e MapLibre ammessi; 2 mln riquadri/mese gratis; senza pay-as-you-go oltre soglia il servizio si ferma e non si paga; serve "Powered by Esri" + fonti sempre visibili; vietato ricalcare o salvare le immagini. **A**: creare l'account ArcGIS Location Platform, senza carta, e una chiave limitata al dominio. **C**: collegare la chiave, EOX di riserva, condizioni Esri in note.html
+- [ ] **Avvocato**: contratto Esri, art. 10.1 (manleva anche per errori dell'applicazione, senza tetto) e 12.12 (legge della California)
 - [ ] **C** Attribuzioni complete in mappa e "Metodo": OpenFreeMap/OpenMapTiles/OSM, Copernicus Sentinel, EFFIS, NASA FIRMS, Open-Meteo (CC BY 4.0), adsb.lol (ODbL), Mapzen/Tilezen DEM
 - [ ] **C** Open-Meteo: gratis solo non commerciale e < 10.000 chiamate/giorno → verificare che il cron giornaliero resti sotto
 - [x] **C** Pagina privacy e note legali (`web/note.html`) ✅
