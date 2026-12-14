@@ -37,7 +37,7 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [x] **C** Sicurezza del codice: librerie ospitate nel sito, script estranei bloccati, versioni bloccate ✅
 - [ ] **A** Verifica in due passaggi attiva su GitHub
 - [x] Link verso alessiodamico.com con parametri UTM, al posto della mail
-- [ ] **A** Statistiche: aggiungere il sito in Umami (già usato su alessiodamico.com) e dare a C il Website ID; se il piano gratuito ammette un solo sito, GoatCounter. Poi **C** aggiorna CSP e pagina privacy
+- [x] Statistiche: GoatCounter (firetracker-sicilia.goatcounter.com), script ospitato nel sito, pulsante per escludersi in note.html
 - [ ] **A** Decidere se ripulire la cronologia pubblica (email e vecchie particelle di Monreale)
 - [ ] **A** Decidere se il progetto resta non commerciale (condiziona EOX e Open-Meteo)
 - [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo, magari rivisto da un legale
@@ -66,3 +66,10 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 ## Dopo il lancio (estate 2027)
 - Previsione e focolai in tempo reale durante la stagione
 - Catasto 2027 automatico a fine stagione per tutti i comuni
+
+## Link da condividere (UTM)
+`utm_source` = chi pubblica, `utm_campaign` = iniziativa. Sempre minuscolo, senza spazi né accenti.
+- Balarm: `https://aledamico89.github.io/fire-tracker-sicilia/?utm_source=balarm&utm_campaign=lancio-2027`
+- LinkedIn: `https://aledamico89.github.io/fire-tracker-sicilia/?utm_source=linkedin&utm_campaign=lancio-2027`
+- Comuni (esempio Monreale): `https://aledamico89.github.io/fire-tracker-sicilia/catasto.html?c=monreale&y=2023&utm_source=comune-monreale&utm_campaign=comuni`
+- Portfolio: `https://aledamico89.github.io/fire-tracker-sicilia/?utm_source=alessiodamico&utm_campaign=portfolio`

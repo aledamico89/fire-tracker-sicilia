@@ -2,7 +2,22 @@
 (() => {
   const P = [['./', 'Evento 2023'], ['storico.html', 'Storico'], ['rischio.html', 'Rischio'], ['catasto.html', "Dopo l'incendio"]];
   const here = location.pathname.split('/').pop() || 'index.html';
+  // Statistiche anonime (GoatCounter, senza cookie). Non si conta chi si è escluso o ha attivo "non tracciarmi" nel browser.
+  const skip = v => { try { if (v !== undefined) v ? localStorage.setItem('skipgc', 't') : localStorage.removeItem('skipgc'); return localStorage.getItem('skipgc') === 't'; } catch { return true; } };
+  const dnt = navigator.globalPrivacyControl || navigator.doNotTrack === '1';
+  if (!dnt && !skip()) {
+    const q = new URLSearchParams(location.search), c = q.get('c'), y = q.get('y');
+    window.goatcounter = { path: '/' + (here === 'index.html' ? '' : here) + (here === 'catasto.html' && /^[a-z-]+$/.test(c || '') ? `?c=${c}` + (/^\d{4}$/.test(y || '') ? `&y=${y}` : '') : '') };
+    const g = document.createElement('script'); g.async = true; g.src = 'vendor/goatcounter.js';
+    g.dataset.goatcounter = 'https://firetracker-sicilia.goatcounter.com/count'; document.head.append(g);
+  }
   document.addEventListener('DOMContentLoaded', () => {
+    const opt = document.querySelector('#gcopt'), st = document.querySelector('#gcst');
+    if (opt) {
+      const show = () => { const off = dnt || skip(); opt.hidden = !!dnt; opt.textContent = off ? 'Torna a essere contato' : 'Non contare le mie visite';
+        st.textContent = dnt ? 'Il tuo browser chiede di non essere tracciato: le tue visite non vengono contate.' : off ? 'Le visite da questo browser non vengono contate.' : 'Le visite da questo browser vengono contate in forma anonima.'; };
+      opt.onclick = () => { skip(!skip()); show(); }; show();
+    }
     const nav = document.createElement('nav'); nav.className = 'ft-nav'; nav.setAttribute('aria-label', 'Sezioni');
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
