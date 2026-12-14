@@ -32,7 +32,12 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **C** Immagini Esri: il servizio usato oggi non è documentato per uso pubblico senza chiave. Opzioni: account gratuito ArcGIS con chiave (2 mln tile/mese, scritta "Powered by Esri") **oppure** passare a Sentinel-2 cloudless EOX (CC BY-NC-SA, ok per non commerciale) → **A sceglie**
 - [ ] **C** Attribuzioni complete in mappa e "Metodo": OpenFreeMap/OpenMapTiles/OSM, Copernicus Sentinel, EFFIS, NASA FIRMS, Open-Meteo (CC BY 4.0), adsb.lol (ODbL), Mapzen/Tilezen DEM
 - [ ] **C** Open-Meteo: gratis solo non commerciale e < 10.000 chiamate/giorno → verificare che il cron giornaliero resti sotto
-- [ ] **C** Pagina privacy (nessun tracciamento, nessun cookie) e note legali
+- [x] **C** Pagina privacy e note legali (`web/note.html`) ✅
+- [ ] **A** Farla rivedere da un avvocato, insieme all'avviso "non è il catasto ufficiale"
+- [x] **C** Sicurezza del codice: librerie ospitate nel sito, script estranei bloccati, versioni bloccate ✅
+- [ ] **A** Verifica in due passaggi attiva su GitHub
+- [ ] **A** Statistiche: creare un account GoatCounter (poi aggiornare la pagina privacy)
+- [ ] **A** Decidere se ripulire la cronologia pubblica (email e vecchie particelle di Monreale)
 - [ ] **A** Decidere se il progetto resta non commerciale (condiziona EOX e Open-Meteo)
 - [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo, magari rivisto da un legale
 
