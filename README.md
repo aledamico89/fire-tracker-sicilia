@@ -30,16 +30,17 @@ Prima tappa: **replay degli incendi del 22–28 luglio 2023** (Palermo, 24–25 
 - Scheda comune con temperatura, umidità, vento e collegamento alla scheda storica.
 
 ### Modello ML (`scripts/model.py`)
-Gradient boosting (scikit-learn) su 1,7 milioni di righe comune × giorno, 2014–2025. Input: meteo giornaliero ERA5 e indici FWI, quota, superficie, densità abitativa, storico degli inneschi **solo degli anni precedenti**, calendario. Etichetta: innesco MODIS stimato (nessun focolaio entro 2 km nei 3 giorni prima). Addestrato su 2014–2021, valutato su anni mai visti 2022–2025:
+Gradient boosting (scikit-learn) su 2,1 milioni di casi comune × giorno, 2012–2026. Input: meteo ERA5, indici FWI e loro andamento, storico e stagionalità del comune (**solo anni precedenti**), inneschi recenti nel comune e nei dintorni, quota, superficie, densità abitativa, calendario. Etichetta: innesco visto da MODIS o VIIRS (nessun focolaio entro 2 km nei 3 giorni prima). Verifica: ogni anno dal 2018 al 2026 è previsto da un modello addestrato solo sugli anni precedenti.
 
-| Metodo | AUROC | AUPRC | Inneschi nel 10% più a rischio |
-|---|---|---|---|
-| **Modello ML** | **0,92** | **0,077** | **75%** |
-| Priorità (FWI + storico) | 0,87 | 0,040 | 57% |
-| Solo storico comune | 0,83 | 0,022 | 49% |
-| Solo FWI | 0,84 | 0,021 | 47% |
+| Metodo | Inneschi nei 39 comuni indicati ogni giorno | Inneschi nel 10% dei casi più a rischio | AUROC | AUPRC |
+|---|---|---|---|---|
+| Modello ML | 53% | 73% | 0,92 | 0,199 |
+| Modello ML, a 6 giorni | 53% | 72% | 0,91 | 0,193 |
+| Priorità (meteo + storico) | 37% | 45% | 0,83 | 0,092 |
+| Solo meteo (FWI) | 19% | 39% | 0,80 | 0,049 |
+| Solo storico del comune | 46% | 46% | 0,81 | 0,064 |
 
-Variabili più importanti: storico del comune, periodo dell'anno, temperatura massima, superficie, FFMC. Limiti: l'addestramento usa ERA5 su griglia di 50 km, la previsione usa dati previsionali al centroide del comune; MODIS non vede i piccoli incendi. La probabilità assoluta resta bassa (media 0,4% per comune al giorno): conta il confronto relativo.
+Ogni mattina `scripts/inneschi.py` aggiunge gli inneschi del giorno prima; il modello si riaddestra a mano con `model.py`. Limiti: la verifica usa il meteo osservato (ERA5, griglia di 50 km), la previsione quotidiana quello previsto al centro del comune; i satelliti non vedono i fuochi più piccoli o sotto le nuvole.
 
 ## Dopo l'incendio (`catasto.html`) — pilota Monreale 2023
 **Panoramica del comune:** ettari bruciati, quota di territorio, edifici e strade esposti, versanti a rischio di erosione, CO₂, danno stimato e costo degli interventi, cosa deve fare il Comune, aree in ordine di priorità.
@@ -72,7 +73,9 @@ python3 scripts/prepare_data.py
 python3 scripts/analysis.py
 python3 scripts/history.py
 python3 scripts/fetch_era5.py   # ~1 h, limiti Open-Meteo
-python3 scripts/model.py       # richiede scikit-learn
+python3 scripts/inneschi.py    # inneschi VIIRS dal 2012
+python3 scripts/model.py       # richiede scikit-learn, ~7 min
+python3 scripts/demo_rischio.py
 python3 scripts/forecast.py
 ```
 Scrivono `web/data/*.json`. Libreria standard Python, salvo `model.py` e la parte ML di `forecast.py` (scikit-learn). Il calcolo FWI (`scripts/fwi.py`) riproduce il caso di riferimento di Van Wagner.
@@ -94,6 +97,6 @@ Prototipo di ricerca e divulgazione, **non è un sistema di allerta**. Un focola
 ## Fonti e licenze
 - Codice: MIT.
 - Focolai: [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov). Meteo e aria: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), Copernicus ERA5 e CAMS. Comuni: [openpolis](https://github.com/openpolis/geojson-italy) (CC BY 4.0), popolazione © OpenStreetMap (ODbL).
-- Terreno: Mapzen Terrain Tiles (AWS Open Data). Immagini: Esri World Imagery (attribuzione, uso non commerciale; per uso commerciale licenza Esri o MapTiler). Edifici 3D: OpenFreeMap / OpenStreetMap (ODbL). Mezzi aerei: posizioni ADS-B da adsb.lol (ODbL), tracce parziali (`scripts/aerei.py`, archivi letti a flusso: ~9 GB → 110 kB).
+- Terreno: Mapzen Terrain Tiles (AWS Open Data). Immagini: EOxCloudless 2024 by EOX IT Services GmbH (contiene dati Copernicus Sentinel modificati), CC BY-NC-SA 4.0, solo uso non commerciale. Strade, nomi ed edifici: OpenFreeMap / OpenStreetMap (ODbL). Mezzi aerei: posizioni ADS-B da adsb.lol (ODbL), tracce parziali (`scripts/aerei.py`, archivi letti a flusso: ~9 GB → 110 kB).
 
 Costruito con [Claude Code](https://claude.com/claude-code).

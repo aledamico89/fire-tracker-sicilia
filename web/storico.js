@@ -10,7 +10,7 @@ function bars(cv, vals, labels, hi = -1, color = '#ff6a00') {
 }
 const map = new maplibregl.Map({container:'map', maxPitch:0, dragRotate:false, touchPitch:false, center:[14.1, 37.55], zoom:7.4, style:{version:8, sources:{
   sat: FT.sat},
-  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-brightness-max':.55, 'raster-saturation':-.6}}]}});
+  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.55, 'raster-saturation':-.6}}]}});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
 FT.enhance(map, {flat:true});
 new ResizeObserver(() => map.resize()).observe($('map'));

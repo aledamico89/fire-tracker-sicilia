@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://server.arcgisonline.com; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://server.arcgisonline.com https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rischio Incendi Sicilia</title>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
@@ -32,29 +32,56 @@ canvas.ch{width:100%;height:70px;display:block}
 a{color:var(--hot)}details{margin-top:12px;color:var(--mut);font-size:12px}summary{cursor:pointer;color:var(--txt)}
 .btns{display:flex;gap:8px;margin-top:12px}.btns a,.btns button{flex:1;text-align:center;text-decoration:none;background:#2a2c31;color:var(--txt);border:0;border-radius:8px;padding:8px;cursor:pointer;font:inherit;font-size:12px}
 @media(max-width:640px){#side{bottom:auto;right:16px;width:auto;max-height:45vh}#card{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:50vh}}
+.seg button:focus-visible,#lock button:focus-visible,#lock input:focus-visible{outline:2px solid var(--fire);outline-offset:-2px}
+#side [hidden]{display:none!important}#views{margin:8px 0}#views button.on{box-shadow:inset 0 -2px 0 var(--fire)}
+.demo{border:1px solid #6b5520;background:#221d10;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:8px}
+#tips p,#lock p{font-size:12.5px;line-height:1.45;margin:0 0 7px}#lock{margin-top:10px}#lock p.note{font-size:12px;min-height:16px}
+#lock form{display:flex;gap:6px;margin:10px 0 4px}#lock input{flex:1;min-width:0;background:#1a1b1f;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px;font:inherit;font-size:13px}#lock form button{background:var(--fire);color:#111;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lnk{background:none;border:0;padding:0;color:var(--hot);font:inherit;text-decoration:underline;cursor:pointer}
+#hit,#att{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:12.5px;line-height:1.45}#hit b,#att b{font-variant-numeric:tabular-nums}#top .ig{color:var(--fire);font-size:11px;margin-left:4px}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="side" class="panel">
   <h1>Fire Tracker <span>Sicilia</span></h1>
+  <div class="seg" id="views" role="group" aria-label="Cosa vedere"><button data-v="oggi" class="on">Oggi</button><button data-v="demo">Demo 2023</button><button data-v="enti">Per gli enti</button></div>
   <div class="run" id="run"></div>
+  <div class="demo" id="demoBox" hidden><b>Dati del passato, non di oggi.</b> Cosa avrebbe indicato il modello durante gli incendi del luglio 2023, accanto a dove il fuoco è partito davvero. È la stessa schermata che gli enti vedono con la previsione di oggi.</div>
+  <div id="lock" hidden>
+    <p>La previsione completa (probabilità di innesco, priorità e classifica dei comuni) è riservata a enti pubblici, protezione civile e ricerca.</p>
+    <form id="lockF"><input id="lockK" type="password" autocomplete="off" spellcheck="false" placeholder="chiave di accesso" aria-label="Chiave di accesso"><button>Apri</button></form>
+    <p class="note" id="lockM" role="status"></p>
+    <p><a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=rischio-enti#contact" target="_blank" rel="noopener">Richiedi l'accesso</a> da un indirizzo istituzionale. Intanto puoi provare la versione completa su dati reali del 2023: <button class="lnk" id="goDemo" type="button">apri la demo</button>.</p>
+  </div>
+  <div id="body">
   <div id="days"></div>
-  <div class="seg"><button id="mF" class="on">Pericolo meteo</button><button id="mP">Priorità</button><button id="mM" hidden>Modello ML</button></div>
+  <div class="seg" id="modes"><button id="mF" class="on">Pericolo meteo</button><button id="mP">Priorità</button><button id="mM">Modello ML</button></div>
   <div class="legend" id="leg"></div>
   <h2>Comuni per classe</h2><div id="dist"></div>
+  <div id="hit" hidden></div>
+  <div id="att" hidden></div>
   <h2 id="topT">Comuni più a rischio</h2><ul id="top"></ul>
+  <div id="tips"><h2>Se il pericolo è alto</h2>
+    <p>Non accendere fuochi, non bruciare stoppie o sterpaglie e non parcheggiare sull'erba secca.</p>
+    <p>Vedi fumo o fiamme? Allontanati e chiama il <b>112</b> o il <b>1515</b>.</p>
+    <p>Incendiare un bosco è un reato. Su boschi e pascoli bruciati la legge vieta per anni di costruire, cacciare e pascolare.</p></div>
+  </div>
   <details><summary>Metodo e limiti</summary>
     <p><b>Pericolo meteo:</b> Fire Weather Index (FWI) canadese, lo stesso usato dal sistema europeo EFFIS, calcolato a mezzogiorno per il centro di ogni comune con le previsioni Open-Meteo e gli ultimi 60 giorni di meteo. Classi EFFIS. Si aggiorna ogni mattina.</p>
-    <p><b>Priorità:</b> somma della classe di pericolo (0–5) e della propensione storica del comune (0 = bassa, 1 = media se tra il 60% dei comuni con più inneschi 2001–2025, 2 = alta se nel 10% più colpito). 0–1 bassa, 2–3 media, 4–5 alta, 6+ massima.</p>
+    <p><b>Priorità (enti e demo):</b> somma della classe di pericolo (0–5) e della propensione storica del comune (0 = bassa, 1 = media se tra il 60% dei comuni con più inneschi 2001–2026, 2 = alta se nel 10% più colpito). 0–1 bassa, 2–3 media, 4–5 alta, 6+ massima.</p>
     <p>Il FWI misura quanto il meteo favorisce innesco e propagazione, non la probabilità che un incendio avvenga. Previsione a punto singolo per comune: nei comuni estesi o montuosi le condizioni variano.</p>
     <p>Prototipo di ricerca, <b>non sostituisce i bollettini ufficiali</b> della Protezione Civile regionale.</p>
   </details>
   <details id="mlBox" hidden><summary>Come funziona il modello ML</summary>
-    <p>Gradient Boosting addestrato su ogni comune e ogni giorno dal 2014 al 2021: meteo e indici FWI (ERA5), propensione storica del comune, quota, superficie, densità abitativa, giorno dell'anno, weekend e festivi. Bersaglio: almeno un innesco rilevato dal satellite (MODIS) nel comune quel giorno. Schema ispirato a Mesogeos (Track A).</p>
-    <p>Verifica su anni mai visti dal modello (<span id="mlTest"></span>):</p>
+    <p>Il modello confronta le condizioni di ogni comune con quelle di ogni giorno dal 2012 a oggi (<span id="mlN"></span>) e stima quanto spesso, in situazioni simili, è partito un fuoco.</p>
+    <p><b>Cosa guarda:</b> meteo e indici di siccità (ERA5), andamento dell'ultimo mese, storico e stagione tipica del comune, inneschi recenti lì e nei dintorni, quota, superficie, densità abitativa, giorno dell'anno, weekend e festivi.</p>
+    <p><b>Da cosa impara:</b> dagli inneschi visti dai satelliti MODIS e VIIRS, che perdono i fuochi più piccoli o coperti dalle nuvole. Ogni mattina riceve quelli del giorno prima. Tecnica: Gradient Boosting, schema ispirato a Mesogeos (Track A).</p>
+    <p><b>Nella demo</b> il modello ha imparato solo dagli anni 2012–2022.</p>
+    <p>Verifica: ogni anno è previsto da un modello che conosce solo gli anni precedenti (<span id="mlTest"></span>).</p>
     <table id="mlTab" style="width:100%;font-size:11px;border-collapse:collapse"></table>
-    <p>AUPRC: precisione media nel trovare i giorni-comune con innesco (più alto è meglio). "Top 10%": quota di inneschi reali che cadono nel 10% dei giorni-comune giudicati più a rischio.</p>
+    <p><b>39 comuni al giorno:</b> quota di inneschi caduti nei 39 comuni (il 10%) indicati ogni giorno come più a rischio. <b>Top 10%:</b> lo stesso, ma scegliendo tra tutti i comuni e tutti i giorni insieme. <b>AUROC:</b> capacità di distinguere i casi con e senza innesco (0,5 = a caso, 1 = perfetta).</p>
+    <p>La verifica usa il meteo osservato: con quello previsto, soprattutto a più giorni, l'attendibilità reale può essere più bassa.</p>
     <p>Fattori più influenti: <span id="mlImp"></span>.</p>
     <p>Il modello impara solo da incendi visibili dal satellite e non conosce le cause. Probabilità indicative, da leggere come confronto tra comuni e giorni.</p>
   </details>
@@ -64,7 +91,7 @@ a{color:var(--hot)}details{margin-top:12px;color:var(--mut);font-size:12px}summa
   <span class="big" id="cF"></span><span class="tag" id="cFc"></span> <span class="tag" id="cP"></span>
   <p class="note" id="cM" style="font-size:13px;color:var(--txt)"></p>
   <div class="kv"><div><b id="cT"></b><small>temp. max</small></div><div><b id="cRH"></b><small>umidità min</small></div><div><b id="cW"></b><small>vento max</small></div></div>
-  <h2>Pericolo nei prossimi 7 giorni</h2><canvas class="ch" id="cCh"></canvas>
+  <h2 id="cH"></h2><canvas class="ch" id="cCh"></canvas>
   <p class="note" id="cHist"></p>
   <div class="btns"><a id="cLink" href="#">Scheda storica</a><button id="close">Chiudi</button></div>
 </div>

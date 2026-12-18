@@ -1,6 +1,8 @@
 # Lancio primavera 2027 — checklist
 
 Obiettivo: online "per tutti" ad **aprile 2027**, prima che i Comuni approvino il catasto 2026.
+Ultimo aggiornamento: 18 dicembre 2026
+
 Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ bloccato
 
 ## 1. Dati aggiornati (dicembre–gennaio)
@@ -28,20 +30,32 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **C** Confronto del nostro indice di pericolo con quello EFFIS (22–28 luglio 2023 e estate 2026)
 - [ ] **C** Pagina Rischio: storico delle previsioni vs focolai reali (quanto ci abbiamo preso)
 
+### Uso improprio (piromani): cautele da approvare
+- [ ] **A** Approvare la pagina Rischio a due livelli (pronta in locale, **non ancora online**): per tutti meteo e demo del luglio 2023, per gli enti previsione completa con chiave
+- [ ] **A+C** Alla pubblicazione: salvare le chiavi degli enti nei segreti di GitHub (nome `FT_ENTI`); senza, la vista enti risulta non disponibile
+- [x] **C** Modello potenziato: satellite VIIRS, inneschi recenti ogni mattina, attendibilità misurata e mostrata a enti e demo (in locale)
+- [ ] **C** Riaddestrare il modello prima del lancio e poi a ogni fine stagione
+- [ ] **A** Decidere a chi dare le chiavi (solo indirizzi istituzionali o persone verificate); nuova chiave e revoca con `scripts/enti.py`
+- [ ] **A** Decidere se togliere da GitHub il modello già addestrato (chi è esperto può rifarsi la previsione)
+- [ ] **C** 112/1515 e vincoli di legge: fatto in Rischio (in locale), manca Storico
+- [ ] **C** Regola per l'estate 2027: mai in diretta mezzi aerei, squadre, zone scoperte o tempi di intervento
+- [ ] **A** Chiedere un parere al Corpo Forestale (si può aggiungere alla PEC)
+
 ## 3. Licenze e aspetti legali (gennaio) — possono bloccare il lancio
-- [ ] Immagini di sfondo: scelto il confronto Esri / EOX, termini Esri verificati il 14/12/2026 (contratto E204 del 21/11/2025). Siti pubblici, commerciali e MapLibre ammessi; 2 mln riquadri/mese gratis; senza pay-as-you-go oltre soglia il servizio si ferma e non si paga; serve "Powered by Esri" + fonti sempre visibili; vietato ricalcare o salvare le immagini. **A**: creare l'account ArcGIS Location Platform, senza carta, e una chiave limitata al dominio. **C**: collegare la chiave, EOX di riserva, condizioni Esri in note.html
-- [ ] **Avvocato**: contratto Esri, art. 10.1 (manleva anche per errori dell'applicazione, senza tetto) e 12.12 (legge della California)
+- [ ] **A** Guardare e approvare la versione senza Esri (pronta in locale, **non ancora online**) → **C** la pubblica
+- [x] **C** Immagini di sfondo: Esri scartato (contratto con manleva a carico di chi pubblica). Al suo posto EOX Sentinel-2 cloudless 2024, CC BY-NC-SA 4.0, senza account, solo uso non commerciale; da vicino strade, nomi ed edifici OpenStreetMap; foto dettagliata con link a Google Maps
+- [ ] **C** Facoltativo: sfondo prodotto da noi con i dati Copernicus originali, per non dipendere da EOX (limiti di traffico, condizioni generali, uso non commerciale)
 - [ ] **C** Attribuzioni complete in mappa e "Metodo": OpenFreeMap/OpenMapTiles/OSM, Copernicus Sentinel, EFFIS, NASA FIRMS, Open-Meteo (CC BY 4.0), adsb.lol (ODbL), Mapzen/Tilezen DEM
 - [ ] **C** Open-Meteo: gratis solo non commerciale e < 10.000 chiamate/giorno → verificare che il cron giornaliero resti sotto
 - [x] **C** Pagina privacy e note legali (`web/note.html`) ✅
-- [ ] **A** Farla rivedere da un avvocato, insieme all'avviso "non è il catasto ufficiale"
+- [x] **A** Deciso: nessuna consulenza legale a pagamento. Rischio ridotto con dati presentati come stime, aree "da verificare", correzioni rapide ✅
 - [x] **C** Sicurezza del codice: librerie ospitate nel sito, script estranei bloccati, versioni bloccate ✅
-- [ ] **A** Verifica in due passaggi attiva su GitHub
-- [x] Link verso alessiodamico.com con parametri UTM, al posto della mail
-- [x] Statistiche: GoatCounter (firetracker-sicilia.goatcounter.com), script ospitato nel sito, pulsante per escludersi in note.html
+- [x] **A** Verifica in due passaggi attiva su GitHub (passkey, cellulare, authenticator) ✅
+- [x] **C** Link verso alessiodamico.com con parametri UTM, al posto della mail
+- [x] **A+C** Statistiche: GoatCounter (firetracker-sicilia.goatcounter.com), script ospitato nel sito, pulsante per escludersi in note.html
 - [ ] **A** Decidere se ripulire la cronologia pubblica (email e vecchie particelle di Monreale)
 - [ ] **A** Decidere se il progetto resta non commerciale (condiziona EOX e Open-Meteo)
-- [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo, magari rivisto da un legale
+- [ ] **A+C** Avviso "non è il catasto ufficiale": testo definitivo
 
 ## 4. Qualità (febbraio–marzo)
 - [ ] **C** Prove ancora aperte: Storico/Rischio su telefono, clic sul punto nella pagina Evento, messaggio aerei su mobile

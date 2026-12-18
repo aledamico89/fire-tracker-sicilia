@@ -19,114 +19,253 @@
   "hist_rate",
   "doy",
   "weekday",
-  "festivo"
+  "festivo",
+  "temp_7g",
+  "pioggia_30g",
+  "fwi_anomalia",
+  "stagione_comune",
+  "inneschi_30g",
+  "inneschi_365g",
+  "regione_3g",
+  "vicini_7g"
  ],
- "base_rate": 0.004142370574989511,
- "train": "2014-2021",
- "test": "2022-2025",
- "n_test_ign": 2225,
+ "base_rate": 0.014517744899670958,
+ "fino": "2026-12-10",
+ "train": "2012–2026",
+ "test": "2018–2026",
+ "casi": 2134078,
+ "inneschi": 30982,
+ "n_test_ign": 17671,
  "metrics": {
   "Modello ML": {
-   "auroc": 0.922,
-   "auprc": 0.0765,
-   "top10": 0.753
+   "auroc": 0.916,
+   "auprc": 0.199,
+   "top10": 0.726,
+   "giorno10": 0.529
   },
-  "Solo FWI (meteo)": {
-   "auroc": 0.838,
-   "auprc": 0.0209,
-   "top10": 0.466
+  "Modello ML, a 6 giorni": {
+   "auroc": 0.913,
+   "auprc": 0.193,
+   "top10": 0.717,
+   "giorno10": 0.527
   },
-  "Solo storico comune": {
-   "auroc": 0.829,
-   "auprc": 0.0217,
-   "top10": 0.493
+  "Priorità (meteo + storico)": {
+   "auroc": 0.833,
+   "auprc": 0.092,
+   "top10": 0.452,
+   "giorno10": 0.37
   },
-  "Priorit\u00e0 attuale (FWI + storico)": {
-   "auroc": 0.871,
-   "auprc": 0.0395,
-   "top10": 0.568
+  "Solo meteo (FWI)": {
+   "auroc": 0.797,
+   "auprc": 0.049,
+   "top10": 0.386,
+   "giorno10": 0.189
+  },
+  "Solo storico del comune": {
+   "auroc": 0.815,
+   "auprc": 0.064,
+   "top10": 0.462,
+   "giorno10": 0.463
   }
  },
+ "attendibilita": [
+  {
+   "da": 0,
+   "a": 0.005,
+   "casi": 874341,
+   "inneschi": 1143,
+   "atteso": 0.0013
+  },
+  {
+   "da": 0.005,
+   "a": 0.01,
+   "casi": 124266,
+   "inneschi": 854,
+   "atteso": 0.0071
+  },
+  {
+   "da": 0.01,
+   "a": 0.02,
+   "casi": 95470,
+   "inneschi": 1409,
+   "atteso": 0.0142
+  },
+  {
+   "da": 0.02,
+   "a": 0.04,
+   "casi": 74777,
+   "inneschi": 2166,
+   "atteso": 0.0284
+  },
+  {
+   "da": 0.04,
+   "a": 0.07,
+   "casi": 42772,
+   "inneschi": 2256,
+   "atteso": 0.0528
+  },
+  {
+   "da": 0.07,
+   "a": 0.1,
+   "casi": 21267,
+   "inneschi": 1644,
+   "atteso": 0.0837
+  },
+  {
+   "da": 0.1,
+   "a": 0.15,
+   "casi": 19700,
+   "inneschi": 2356,
+   "atteso": 0.122
+  },
+  {
+   "da": 0.15,
+   "a": 0.2,
+   "casi": 9738,
+   "inneschi": 1663,
+   "atteso": 0.1728
+  },
+  {
+   "da": 0.2,
+   "a": 0.3,
+   "casi": 9339,
+   "inneschi": 2213,
+   "atteso": 0.2417
+  },
+  {
+   "da": 0.3,
+   "a": 0.4,
+   "casi": 3769,
+   "inneschi": 1238,
+   "atteso": 0.3411
+  },
+  {
+   "da": 0.4,
+   "a": 0.5,
+   "casi": 1074,
+   "inneschi": 448,
+   "atteso": 0.4372
+  },
+  {
+   "da": 0.5,
+   "a": 1,
+   "casi": 493,
+   "inneschi": 281,
+   "atteso": 0.5922
+  }
+ ],
  "importance": [
   [
-   "hist_rate",
-   0.0629
+   "stagione_comune",
+   0.09095
   ],
   [
-   "doy",
-   0.04156
-  ],
-  [
-   "tmax",
-   0.02401
-  ],
-  [
-   "area_km2",
-   0.02339
+   "inneschi_30g",
+   0.03414
   ],
   [
    "ffmc",
-   0.01792
+   0.02519
   ],
   [
-   "dc",
-   0.01572
+   "doy",
+   0.02098
+  ],
+  [
+   "regione_3g",
+   0.01965
+  ],
+  [
+   "hist_rate",
+   0.01512
+  ],
+  [
+   "area_km2",
+   0.0133
+  ],
+  [
+   "temp_7g",
+   0.01309
   ],
   [
    "lat",
-   0.00841
-  ],
-  [
-   "wmax",
-   0.00801
+   0.00596
   ],
   [
    "prec",
-   0.00784
-  ],
-  [
-   "lon",
-   0.00495
-  ],
-  [
-   "bui",
-   0.0036
-  ],
-  [
-   "isi",
-   0.00354
-  ],
-  [
-   "rhmin",
-   0.00313
-  ],
-  [
-   "fwi",
-   0.00298
+   0.00387
   ],
   [
    "elev",
-   0.00221
+   0.00332
   ],
   [
-   "log_dens",
-   0.00158
+   "inneschi_365g",
+   0.00322
+  ],
+  [
+   "fwi_anomalia",
+   0.00297
+  ],
+  [
+   "rhmin",
+   0.00278
+  ],
+  [
+   "vicini_7g",
+   0.00271
   ],
   [
    "dmc",
-   0.00055
+   0.00202
   ],
   [
-   "festivo",
-   0.00024
-  ],
-  [
-   "dry_days",
-   -0.0001
+   "isi",
+   0.0016
   ],
   [
    "weekday",
-   -0.0005
+   0.0012
+  ],
+  [
+   "tmax",
+   0.00114
+  ],
+  [
+   "lon",
+   0.00086
+  ],
+  [
+   "dry_days",
+   0.0007
+  ],
+  [
+   "fwi",
+   0.00054
+  ],
+  [
+   "wmax",
+   0.0004
+  ],
+  [
+   "log_dens",
+   0.00013
+  ],
+  [
+   "bui",
+   7e-05
+  ],
+  [
+   "dc",
+   2e-05
+  ],
+  [
+   "festivo",
+   -4e-05
+  ],
+  [
+   "pioggia_30g",
+   -0.00192
   ]
  ]
 }

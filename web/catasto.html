@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://server.arcgisonline.com; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://server.arcgisonline.com https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dopo l'Incendio</title>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
@@ -44,6 +44,9 @@ a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summa
 #cmp{position:relative;flex:1;overflow:hidden;display:grid;place-items:center;cursor:ew-resize;user-select:none}
 #cmp canvas{position:absolute}#cA{clip-path:inset(0 50% 0 0)}
 #sl{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:50%;pointer-events:none;box-shadow:0 0 6px #000}
+.wait{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;font-size:13px;color:var(--txt);pointer-events:none;z-index:2}.wait[hidden]{display:none}
+.wait i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--fire);animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}#vw button:disabled{opacity:.4;cursor:default}.lbl:empty{display:none}
 .lbl{position:absolute;top:10px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px;font-size:12px}
 #vw footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}#vw footer .grp{display:flex;gap:4px;align-items:center;background:#1a1b1f;border-radius:8px;padding:4px 6px;font-size:12px}
 #vw button{background:#2a2c31;color:var(--txt);border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}#vw button:hover{background:#3a3c42}
@@ -53,7 +56,7 @@ a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summa
 .src{list-style:none;margin:0;padding:0}.src li{padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.src li b{color:var(--txt)}.src a{text-decoration:none;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{background:#2a2c31;border-radius:9px;padding:1px 7px;font-size:11px;color:var(--txt)}
 .bib{font-size:11px;color:var(--mut);margin:6px 0 0;padding-left:18px}.bib li{margin-bottom:3px}
-@media(max-width:1100px){.banner{top:auto;bottom:24px;white-space:normal;text-align:center;width:max-content;max-width:80vw}}
+@media(max-width:1100px){.banner{top:auto;bottom:56px;white-space:normal;text-align:center;width:max-content;max-width:80vw}}
 @media(max-width:700px){#side{bottom:auto;right:16px;width:auto;max-height:50vh}#card{left:8px;right:8px;top:30vh;bottom:8px;width:auto}}
 @media print{#map,#side,#card,#vw{display:none!important}body{background:#fff;color:#000;font-size:11px}#print{display:block;padding:10mm}#print td,#print th{border:1px solid #999;padding:3px 5px;text-align:left}#print h1{font-size:16px}}
 </style>
@@ -106,8 +109,8 @@ a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summa
 <div id="card" class="panel"><button class="x" data-do="hide">×</button><div id="cb"></div></div>
 
 <div id="vw">
-  <header><h3 id="vT"></h3><span id="vst"></span><button data-do="vwOff">Chiudi ×</button></header>
-  <div id="cmp"><canvas id="cB"></canvas><canvas id="cA"></canvas><div id="sl"></div><span class="lbl" id="lA" style="left:10px"></span><span class="lbl" id="lB" style="right:10px"></span></div>
+  <header><h3 id="vT"></h3><span id="vst" role="status"></span><button data-do="vwOff">Chiudi ×</button></header>
+  <div id="cmp"><canvas id="cB"></canvas><canvas id="cA"></canvas><div id="sl"></div><div class="wait" id="wA" style="left:37%" hidden><i></i>Prima</div><div class="wait" id="wB" style="left:63%" hidden><i></i>Dopo</div><span class="lbl" id="lA" style="left:10px"></span><span class="lbl" id="lB" style="right:10px"></span></div>
   <footer>
     <div class="grp">Prima <button data-do="step,pre,1">◀</button><span id="dA"></span><button data-do="step,pre,-1">▶</button><button data-do="save,cA,prima">Scarica</button><button data-do="tab,cA">Apri</button></div>
     <div class="grp">Dopo <button data-do="step,post,-1">◀</button><span id="dB"></span><button data-do="step,post,1">▶</button><button data-do="save,cB,dopo">Scarica</button><button data-do="tab,cB">Apri</button></div>

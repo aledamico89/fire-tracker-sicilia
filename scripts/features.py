@@ -1,12 +1,16 @@
 """Variabili del modello: stesse funzioni per addestramento (storico) e previsione (quotidiana)."""
 import json, math, os, urllib.request
+import numpy as np
 from datetime import date
 from fwi import components
 
 DAILY = ["tmax", "rhmin", "wmax", "prec", "ffmc", "dmc", "dc", "isi", "bui", "fwi", "dry_days"]
 STATIC = ["lat", "lon", "elev", "area_km2", "log_dens", "hist_rate"]
 CAL = ["doy", "weekday", "festivo"]
-FEATURES = DAILY + STATIC + CAL
+TREND = ["temp_7g", "pioggia_30g", "fwi_anomalia"]          # andamento del meteo
+SIGNAL = ["stagione_comune", "inneschi_30g", "inneschi_365g", "regione_3g", "vicini_7g"]   # inneschi passati e recenti
+FEATURES = DAILY + STATIC + CAL + TREND + SIGNAL
+WARM = 60   # giorni di meteo precedenti usati per gli indici, uguali in addestramento e previsione
 HOLIDAYS = {(1, 1), (1, 6), (4, 25), (5, 1), (6, 2), (8, 15), (11, 1), (12, 8), (12, 25), (12, 26)}
 
 def daily(dates, tmax, rhmin, wmax, prec):
@@ -17,6 +21,23 @@ def daily(dates, tmax, rhmin, wmax, prec):
         dry = dry + 1 if r < 1 else 0
         out.append([t, h, w, r, *comp, dry])
     return out
+
+def weather_extra(w, k):
+    """TREND per il giorno k di una serie di righe DAILY."""
+    mean = lambda j, n: sum(r[j] for r in w[max(0, k - n + 1):k + 1]) / min(n, k + 1)
+    return [mean(0, 7), mean(3, 30), w[k][9] - mean(9, 14)]
+
+def season(past, years):
+    """past: inneschi MODIS per giorno dell'anno (367) x comune -> tasso annuo, inneschi annui entro 15 giorni da ogni data."""
+    c = np.cumsum(np.concatenate([past] * 3), 0); q = np.arange(367) + 367
+    return past.sum(0) / years, (c[q + 15] - c[q - 16]) / years
+
+def neighbours(st):
+    xy = np.array(st)[:, :2] * [1, .79]; return np.argsort(((xy[:, None] - xy[None]) ** 2).sum(-1), 1)[:, 1:7]
+
+def recent(U, nb):
+    """Ultimi 4 SIGNAL da U (giorni x comuni), che finisce con l'ultimo giorno osservato."""
+    n = U.shape[1]; return np.stack([U[-30:].sum(0), U[-365:].sum(0), np.full(n, U[-3:].sum()), U[-7:].sum(0)[nb].sum(1)], 1)
 
 def calendar(d):
     dt = date.fromisoformat(d)

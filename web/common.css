@@ -34,3 +34,11 @@
   #slider{height:28px}#bar{z-index:9!important;background:#141518!important}
   .banner .bl{display:none}.banner .bs{display:inline}.banner{top:46px!important;bottom:auto!important;white-space:nowrap!important;font-size:10px!important;padding:3px 9px!important;max-width:92vw!important;opacity:.9}
   #side.ft-sheet-top{left:8px!important;right:8px!important;top:50px!important}}
+/* fonte delle immagini: sempre leggibile, anche sul telefono */
+.maplibregl-ctrl-bottom-right{bottom:var(--ft-b,0)!important;right:var(--ft-r,0)!important}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib.maplibregl-compact{display:block!important;background:rgba(14,15,17,.72)!important;color:#d8d4cc;font-size:11px;line-height:1.35;padding:3px 8px!important;margin:4px!important;border-radius:6px!important;min-height:0!important;max-width:min(760px,calc(100vw - var(--ft-r,0px) - 8px))}
+.maplibregl-ctrl-attrib a{color:#d8d4cc!important;text-decoration:underline}
+.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-inner{display:block!important}
+.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button{display:none!important}
+@media(max-width:700px){.maplibregl-ctrl-attrib.maplibregl-ctrl-attrib{font-size:10px}}
+@media(min-width:701px){.maplibregl-ctrl-attrib.maplibregl-ctrl-attrib{max-width:max(150px,min(760px,calc(100vw - var(--ft-r,0px) - 430px)))}}
