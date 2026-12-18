@@ -34,7 +34,7 @@ const areaHa = g => (g.type == 'Polygon' ? [g.coordinates] : g.coordinates).redu
 
 const map = new maplibregl.Map({container:'map', bounds:[[12.93, 37.77], [13.43, 38.11]], fitBoundsOptions:{padding: innerWidth <= 700 ? {top:80, bottom:190, left:8, right:8} : {left:420, right:40, top:60, bottom:40}}, style:{version:8, sources:{
   sat: FT.sat},
-  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-brightness-max':.6, 'raster-saturation':-.5}}]}});
+  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.6, 'raster-saturation':-.5}}]}});
 map.addControl(new maplibregl.NavigationControl(), 'top-right');
 FT.enhance(map);
 new ResizeObserver(() => map.resize()).observe($('map'));
@@ -202,6 +202,7 @@ function show(id, fly) {
   $('cb').innerHTML = `<h3>Area ${p.id} <span class="tag ${p.prio == 'alta' ? 'pA' : p.prio == 'media' ? 'pM' : 'pB'}" style="vertical-align:middle">priorità ${p.prio}</span></h3>
     <div class="sub">${p.dal == p.al ? dt(p.dal) : dt(p.dal) + ' – ' + dt(p.al)} · ${fmt(p.ha, 1)} ha · gravità ${p.gravita}</div>
     <button class="big" data-do="viewer,${p.id}">Guarda prima e dopo (immagini satellitari)</button>
+    <div class="btns"><a href="https://www.google.com/maps/@?api=1&map_action=map&center=${((b[1] + b[3]) / 2).toFixed(5)}%2C${((b[0] + b[2]) / 2).toFixed(5)}&zoom=${Math.max(13, Math.min(18, Math.floor(Math.log2(360 * 3 / Math.max(b[2] - b[0], b[3] - b[1], .001)))))}&basemap=satellite" target="_blank" rel="noopener noreferrer">Foto dettagliata su Google Maps ↗</a></div>
     <h2>Cosa è successo</h2><div class="story">${story}</div>
     ${(() => { const L = S.filter(a => (a.aree || []).includes(p.id)); return L.length ? `<h2>Cosa hanno riportato i giornali</h2><ol class="src">${L.map(art).join('')}</ol>${bib(L)}` : ''; })()}
     <h2>Rischi</h2><div class="risk">${risk || '<span class="sub">dati di impatto non disponibili</span>'}</div>
@@ -221,7 +222,11 @@ function show(id, fly) {
 function hide() { $('card').style.display = 'none'; if (sel) map.setFeatureState({source:'a', id:sel}, {sel:false}); sel = null; }
 
 // ---------- visore prima/dopo: scarica solo il riquadro dell'area dai file Sentinel-2 (COG) ----------
-let V = null;
+let V = null, vwN = 0;   // vwN cambia a ogni apertura o chiusura: i download di un'area precedente vengono ignorati
+const vwSide = {pre: ['cA', 'wA', 'dA', 'lA'], post: ['cB', 'wB', 'dB', 'lB']};
+function vwBusy(k, on) { const [c, w] = vwSide[k]; $(w).hidden = !on; $('vw').querySelectorAll(`[data-do$=",${c}"],[data-do="save,${c},${k == 'pre' ? 'prima' : 'dopo'}"]`).forEach(b => b.disabled = on || !V); }
+function vwBlank(k) { const cv = $(vwSide[k][0]), c = cv.getContext('2d'); c.setLineDash([]); c.fillStyle = '#141518'; c.fillRect(0, 0, cv.width, cv.height); }
+function vwOff() { vwN++; $('vw').style.display = 'none'; }
 async function stac(lon, lat, from, to) {
   const r = await fetch('https://earth-search.aws.element84.com/v1/search', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
     collections:['sentinel-2-l2a'], intersects:{type:'Point', coordinates:[lon, lat]}, datetime:`${from}T00:00:00Z/${to}T23:59:59Z`,
@@ -229,37 +234,50 @@ async function stac(lon, lat, from, to) {
   return (await r.json()).features.filter(f => f.assets.visual);
 }
 async function viewer(id) {
+  const n = ++vwN; V = null;
+  for (const k of ['pre', 'post']) { const [c, , d, l] = vwSide[k]; $(c).style.visibility = 'hidden'; $(d).textContent = $(l).textContent = ''; vwBusy(k, true); }
+  $('sl').style.visibility = 'hidden';
   const f = D.features.find(f => f.properties.id == id), p = f.properties;
   $('vw').style.display = 'flex'; $('vT').textContent = `Area ${id} — ${fmt(p.ha, 1)} ha, incendio del ${dt(p.dal)}`; $('vst').textContent = 'Cerco le immagini…';
   const b = bbox(f.geometry), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-  const [pre, post] = await Promise.all([stac(cx, cy, day(p.dal, -45), day(p.dal, -1)), stac(cx, cy, day(p.al, 1), day(p.al, 45))]);
+  const stop = t => { vwBusy('pre', false); vwBusy('post', false); $('vst').textContent = t; };
+  let pre, post;
+  try { [pre, post] = await Promise.all([stac(cx, cy, day(p.dal, -45), day(p.dal, -1)), stac(cx, cy, day(p.al, 1), day(p.al, 45))]); }
+  catch { if (n == vwN) stop('Non riesco a cercare le immagini. Controlla la connessione e riprova.'); return; }
+  if (n != vwN) return;
+  if (!pre.length || !post.length) return stop('Nessuna immagine limpida disponibile in quel periodo.');
   const u = coords(f.geometry).map(c => proj4('EPSG:4326', UTM, c)), xs = u.map(c => c[0]), ys = u.map(c => c[1]);
   const m = Math.max(400, (Math.max(...xs) - Math.min(...xs)) * .25, (Math.max(...ys) - Math.min(...ys)) * .25);
-  V = {id, f, pre: pre.reverse(), post, i: {pre: 0, post: 0}, box: [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]};
-  if (!pre.length || !post.length) { $('vst').textContent = 'Nessuna immagine limpida disponibile in quel periodo.'; return; }
+  V = {id, f, n, t: {pre: 0, post: 0}, pre: pre.reverse(), post, i: {pre: 0, post: 0}, box: [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]};
+  const [x0, y0, x1, y1] = V.box, w0 = Math.round((x1 - x0) / 10), h0 = Math.round((y1 - y0) / 10), s = Math.min(1, 2000 / Math.max(w0, h0));
+  V.W = Math.round(w0 * s); V.H = Math.round(h0 * s);
+  const z = Math.min(cmp.clientWidth / V.W, cmp.clientHeight / V.H);
+  for (const k of ['pre', 'post']) { const cv = $(vwSide[k][0]); cv.width = V.W; cv.height = V.H; cv.style.width = V.W * z + 'px'; cv.style.height = V.H * z + 'px'; vwBlank(k); cv.style.visibility = ''; }
+  $('sl').style.visibility = ''; { const r = $('cB').getBoundingClientRect(); slide({clientX: r.left + r.width / 2}); }
   await Promise.all([draw('pre'), draw('post')]);
 }
-async function step(k, d) { const n = V[k].length, i = V.i[k] + d; if (i < 0 || i >= n) return; V.i[k] = i; await draw(k); }
+async function step(k, d) { if (!V) return; const n = V[k].length, i = V.i[k] + d; if (i < 0 || i >= n) return; V.i[k] = i; await draw(k); }
 async function draw(k) {
-  const it = V[k][V.i[k]], cv = $(k == 'pre' ? 'cA' : 'cB'), [x0, y0, x1, y1] = V.box;
+  const v = V, t = ++v.t[k], old = () => v != V || v.n != vwN || t != v.t[k];   // old(): nel frattempo è stata chiesta un'altra area o data
+  const it = v[k][v.i[k]], cv = $(k == 'pre' ? 'cA' : 'cB'), [x0, y0, x1, y1] = v.box, {W, H} = v;
+  vwBlank(k); vwBusy(k, true);
   $(k == 'pre' ? 'dA' : 'dB').textContent = ' ' + dt(it.properties.datetime.slice(0, 10)) + ` (${Math.round(it.properties['eo:cloud_cover'])}% nubi) `;
   $(k == 'pre' ? 'lA' : 'lB').textContent = (k == 'pre' ? 'Prima · ' : 'Dopo · ') + dt(it.properties.datetime.slice(0, 10));
   $('vst').textContent = 'Scarico il riquadro…';
-  const w0 = Math.round((x1 - x0) / 10), h0 = Math.round((y1 - y0) / 10), s = Math.min(1, 2000 / Math.max(w0, h0)), W = Math.round(w0 * s), H = Math.round(h0 * s);
   try {
     const tif = await GeoTIFF.fromUrl(it.assets.visual.href);
     const r = await tif.readRasters({bbox:[x0, y0, x1, y1], width:W, height:H, interleave:true, resampleMethod:'bilinear'});
+    if (old()) return;
     const im = new ImageData(W, H); for (let i = 0, j = 0; i < r.length; i += 3, j += 4) { im.data[j] = r[i]; im.data[j + 1] = r[i + 1]; im.data[j + 2] = r[i + 2]; im.data[j + 3] = 255; }
-    cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.putImageData(im, 0, 0);
+    const c = cv.getContext('2d'); c.putImageData(im, 0, 0);
     c.strokeStyle = '#00e5ff'; c.lineWidth = Math.max(1.5, W / 700); c.setLineDash([6, 4]);
     const g = V.f.geometry; (g.type == 'Polygon' ? [g.coordinates] : g.coordinates).forEach(pol => pol.forEach(ring => { c.beginPath();
       ring.forEach((pt, i) => { const [x, y] = proj4('EPSG:4326', UTM, pt); const px = (x - x0) / (x1 - x0) * W, py = (y1 - y) / (y1 - y0) * H; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); }));
     c.setLineDash([]); c.font = `${Math.max(11, W / 70)}px system-ui`; const tx = `Sentinel-2 · ${dt(it.properties.datetime.slice(0, 10))} · Fire Tracker Sicilia · elaborazione sperimentale`;
     c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, H - Math.max(11, W / 70) * 1.8, c.measureText(tx).width + 16, Math.max(11, W / 70) * 1.8); c.fillStyle = '#fff'; c.fillText(tx, 8, H - Math.max(11, W / 70) * .55);
-    $('vst').textContent = `${W}×${H} px · ${fmt((x1 - x0) / 1000, 1)}×${fmt((y1 - y0) / 1000, 1)} km`;
-    const z = Math.min(cmp.clientWidth / W, cmp.clientHeight / H); cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
-    if (k == 'post') { const r = cv.getBoundingClientRect(); slide({clientX: r.left + r.width / 2}); }
-  } catch (e) { $('vst').textContent = 'Errore nel caricare l\'immagine: ' + e.message; }
+    vwBusy(k, false);
+    if ($('wA').hidden && $('wB').hidden) $('vst').textContent = `${W}×${H} px · ${fmt((x1 - x0) / 1000, 1)}×${fmt((y1 - y0) / 1000, 1)} km`;
+  } catch (e) { if (old()) return; vwBusy(k, false); $('vst').textContent = 'Errore nel caricare l\'immagine: ' + e.message; }
 }
 const cmp = $('cmp'); let drag = false;
 const slide = e => { const r = $('cB').getBoundingClientRect(), x = Math.min(Math.max(((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width, 0), 1);
@@ -304,7 +322,7 @@ function printable() {
 }
 
 // pulsanti: niente codice dentro l'HTML, così la regola di sicurezza (CSP) può vietare ogni script estraneo
-const ACT = {print: () => print(), vwOff: () => { $('vw').style.display = 'none'; }, hide, save, step, tab, tryUnlock, viewer};
+const ACT = {print: () => print(), vwOff, hide, save, step, tab, tryUnlock, viewer};
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return;
   const [f, ...a] = b.dataset.do.split(','); ACT[f]?.(...a.map(x => /^-?\d+$/.test(x) ? +x : x)); });
 document.addEventListener('keydown', e => { if (e.key == 'Enter' && e.target.dataset?.enter) ACT[e.target.dataset.enter]?.(); });

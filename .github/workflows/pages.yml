@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with: {persist-credentials: false}
       - name: Previsione pericolo incendi
-        run: pip install -q scikit-learn==1.9.0 && python3 scripts/forecast.py
+        env: {FT_ENTI: "${{ secrets.FT_ENTI }}"}  # chiavi degli enti, vedi scripts/enti.py
+        run: pip install -q scikit-learn==1.9.0 cryptography==49.0.0 && python3 scripts/forecast.py
         continue-on-error: true
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3

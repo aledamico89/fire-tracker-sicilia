@@ -16,7 +16,7 @@ const map = new maplibregl.Map({
     dem: {type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:14,
       tiles:[FT_DEM]}
   }, layers: [
-    {id:'sat', type:'raster', source:'sat', paint:{'raster-brightness-max':.75, 'raster-saturation':-.3}},
+    {id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.75, 'raster-saturation':-.3}},
     {id:'shade', type:'hillshade', source:'dem', paint:{'hillshade-exaggeration':.35, 'hillshade-shadow-color':'#000'}}
   ], sky: {}}
 });
