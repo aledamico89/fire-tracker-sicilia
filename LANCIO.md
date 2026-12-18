@@ -31,18 +31,18 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [ ] **C** Pagina Rischio: storico delle previsioni vs focolai reali (quanto ci abbiamo preso)
 
 ### Uso improprio (piromani): cautele da approvare
-- [ ] **A** Approvare la pagina Rischio a due livelli (pronta in locale, **non ancora online**): per tutti meteo e demo del luglio 2023, per gli enti previsione completa con chiave
-- [ ] **A+C** Alla pubblicazione: salvare le chiavi degli enti nei segreti di GitHub (nome `FT_ENTI`); senza, la vista enti risulta non disponibile
-- [x] **C** Modello potenziato: satellite VIIRS, inneschi recenti ogni mattina, attendibilità misurata e mostrata a enti e demo (in locale)
+- [x] **A** Pagina Rischio a tre viste, approvata e online: per tutti meteo e demo del luglio 2023, per gli enti previsione completa con chiave
+- [ ] **A+C** Per attivare la vista enti: salvare le chiavi degli enti nei segreti di GitHub (nome `FT_ENTI`); senza, la vista enti risulta non disponibile
+- [x] **C** Modello potenziato: satellite VIIRS, inneschi recenti ogni mattina, attendibilità misurata e mostrata a enti e demo (online)
 - [ ] **C** Riaddestrare il modello prima del lancio e poi a ogni fine stagione
 - [ ] **A** Decidere a chi dare le chiavi (solo indirizzi istituzionali o persone verificate); nuova chiave e revoca con `scripts/enti.py`
 - [ ] **A** Decidere se togliere da GitHub il modello già addestrato (chi è esperto può rifarsi la previsione)
-- [ ] **C** 112/1515 e vincoli di legge: fatto in Rischio (in locale), manca Storico
+- [ ] **C** 112/1515 e vincoli di legge: fatto in Rischio, manca Storico
 - [ ] **C** Regola per l'estate 2027: mai in diretta mezzi aerei, squadre, zone scoperte o tempi di intervento
 - [ ] **A** Chiedere un parere al Corpo Forestale (si può aggiungere alla PEC)
 
 ## 3. Licenze e aspetti legali (gennaio) — possono bloccare il lancio
-- [ ] **A** Guardare e approvare la versione senza Esri (pronta in locale, **non ancora online**) → **C** la pubblica
+- [x] **A+C** Versione senza Esri: approvata e online
 - [x] **C** Immagini di sfondo: Esri scartato (contratto con manleva a carico di chi pubblica). Al suo posto EOX Sentinel-2 cloudless 2024, CC BY-NC-SA 4.0, senza account, solo uso non commerciale; da vicino strade, nomi ed edifici OpenStreetMap; foto dettagliata con link a Google Maps
 - [ ] **C** Facoltativo: sfondo prodotto da noi con i dati Copernicus originali, per non dipendere da EOX (limiti di traffico, condizioni generali, uso non commerciale)
 - [ ] **C** Attribuzioni complete in mappa e "Metodo": OpenFreeMap/OpenMapTiles/OSM, Copernicus Sentinel, EFFIS, NASA FIRMS, Open-Meteo (CC BY 4.0), adsb.lol (ODbL), Mapzen/Tilezen DEM
