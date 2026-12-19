@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const b = document.getElementById('fBtn'), box = document.getElementById('fBox'), cnt = document.getElementById('fCnt');
-  const upd = () => { cnt.textContent = '· ' + box.querySelectorAll('input[type=checkbox]:checked').length + ' attivi'; };
-  b.onclick = () => { box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden); };
+  const box = document.getElementById('fBox'), cnt = document.getElementById('fCnt');
+  const upd = () => { cnt.textContent = `(${box.querySelectorAll('input[type=checkbox]:checked').length} attivi)`; };
   box.addEventListener('change', upd); upd();
 });
 
@@ -9,8 +8,9 @@ const $ = id => document.getElementById(id);
 const PALERMO = [13.36, 38.12];
 const fmt = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
 
-const map = new maplibregl.Map({
-  container: 'map', center: [13.55, 37.95], zoom: 9, pitch: 55, bearing: -10, maxPitch: 75,
+const {css, small} = FT;
+const map = FT.map({
+  center: [13.55, 37.95], zoom: 9, pitch: 55, bearing: -10, maxPitch: 75,
   style: {version: 8, sources: {
     sat: FT.sat,
     dem: {type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:14,
@@ -19,10 +19,9 @@ const map = new maplibregl.Map({
     {id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.75, 'raster-saturation':-.3}},
     {id:'shade', type:'hillshade', source:'dem', paint:{'hillshade-exaggeration':.35, 'hillshade-shadow-color':'#000'}}
   ], sky: {}}
-});
-map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-right');
+}, true);
 FT.enhance(map, {dem:'dem', hill:false});
-if (matchMedia('(max-width:700px)').matches) map.jumpTo({...map.cameraForBounds([[12.4, 36.65], [15.65, 38.3]], {padding:{top:150, bottom:250, left:8, right:8}}), pitch:25, bearing:0});
+if (small.matches) map.jumpTo({...map.cameraForBounds([[12.4, 36.65], [15.65, 38.3]], {padding:8}), pitch:25, bearing:0});
 new ResizeObserver(() => map.resize()).observe($('map'));
 map.once('idle', () => map.resize());
 
@@ -40,7 +39,8 @@ Promise.all([
   fetch('data/analysis.json').then(r => r.json()),
   new Promise(r => map.on('load', r))
 ]).then(([hot, wx, an]) => {
-  const FWI_C = [[5.2,'Molto basso','#4caf50'],[11.2,'Basso','#cddc39'],[21.3,'Moderato','#ffc107'],[38,'Alto','#ff7043'],[50,'Molto alto','#d32f2f'],[1e9,'Estremo','#b04bd6']];
+  const FWI_C = [[5.2,'Molto basso'],[11.2,'Basso'],[21.3,'Moderato'],[38,'Alto'],[50,'Molto alto'],[1e9,'Estremo']].map((c, k) => [...c, css('--k' + k)]);   // stessa scala della pagina Rischio
+  addEventListener('ft-tema', () => { FWI_C.forEach((c, k) => c[2] = css('--k' + k)); lastHour = -1; render(); });
   const PM_C = [[20,'Buona','#50f0e6'],[40,'Discreta','#50ccaa'],[50,'Moderata','#f0e641'],[100,'Scadente','#ff5050'],[150,'Pessima','#c0304a'],[1e9,'Molto pessima','#9d3bb0']];
   const band = (C, v) => C.find(c => v < c[0]);
   let palAir = an.air.find(a => a.name === 'Palermo');
@@ -49,9 +49,9 @@ Promise.all([
     cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; g.scale(devicePixelRatio, devicePixelRatio);
     const y = v => h - 2 - Math.min(v || 0, m) / m * (h - 4);
     if (opt.bars) { const bw = w / n; vals.forEach((v, i) => { g.globalAlpha = i === cur ? 1 : .4; g.fillStyle = color(v); g.fillRect(i * bw + 2, y(v), bw - 4, h - y(v)); }); }
-    else { const x = i => i / (n - 1) * w; g.strokeStyle = '#e9e6e1'; g.lineWidth = 1.5; g.beginPath(); vals.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](x(i), y(v))); g.stroke();
+    else { const x = i => i / (n - 1) * w; g.strokeStyle = css('--txt'); g.lineWidth = 1.5; g.beginPath(); vals.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](x(i), y(v))); g.stroke();
       g.fillStyle = color(vals[cur]); g.beginPath(); g.arc(x(cur), y(vals[cur]), 4, 0, 7); g.fill(); }
-    if (opt.ref) { g.globalAlpha = 1; g.strokeStyle = '#ff5050'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, y(opt.ref)); g.lineTo(w, y(opt.ref)); g.stroke(); g.setLineDash([]); }
+    if (opt.ref) { g.globalAlpha = 1; g.strokeStyle = css('--k4'); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, y(opt.ref)); g.lineTo(w, y(opt.ref)); g.stroke(); g.setLineDash([]); }
     g.globalAlpha = 1;
   }
   const t0 = wx.t0, t1 = t0 + (wx.points[0].ws.length - 1) * wx.step;
@@ -70,7 +70,7 @@ Promise.all([
   map.addLayer({id:'air', type:'circle', source:'air', paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,7,11,14],
     'circle-color':['get','c'], 'circle-opacity':.85, 'circle-stroke-color':'#000', 'circle-stroke-width':1.5}});
   const pop = new maplibregl.Popup({closeButton:false, offset:12});
-  map.on('mousemove', 'air', e => { const p = e.features[0].properties; pop.setLngLat(e.lngLat).setHTML(`<div style="font-weight:600">${p.name}</div><div style="font-size:22px;font-weight:700;color:${p.c}">${p.v} <span style="font-size:12px;color:#e9e6e1;font-weight:400">µg/m³ PM10</span></div><div>Qualità: <b style="color:${p.c}">${p.q}</b></div><div style="color:#b9b5ae;font-size:12px">${p.v > 50 ? (p.v / 50).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' volte il limite UE giornaliero (50)' : 'entro il limite UE giornaliero (50)'}</div>`).addTo(map); });
+  map.on('mousemove', 'air', e => { const p = e.features[0].properties; pop.setLngLat(e.lngLat).setHTML(`<div style="font-weight:600">${p.name}</div><div><b style="font-size:22px">${p.v}</b> µg/m³ PM10</div><div class="lv" style="--c:${p.c}">${p.q}</div><div style="color:var(--mut);font-size:14px">${p.v > 50 ? (p.v / 50).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' volte il limite UE giornaliero (50)' : 'entro il limite UE giornaliero (50)'}</div>`).addTo(map); });
   map.on('mouseleave', 'air', () => pop.remove());
   map.addLayer({id:'wind', type:'symbol', source:'wind', layout:{
     'icon-image':'arrow', 'icon-rotate':['get','rot'], 'icon-rotation-alignment':'map', 'icon-allow-overlap':true,
@@ -96,9 +96,9 @@ Promise.all([
     const w = cv.clientWidth, h = cv.clientHeight, g = cv.getContext('2d'), m = Math.max(...bins), bw = w / bins.length;
     cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; g.scale(devicePixelRatio, devicePixelRatio);
     bins.forEach((v, i) => { const x = i * bw, past = t0 + i * 10800 <= t;
-      g.fillStyle = past ? '#ff6a00' : '#3a3c42'; const bh = v ? Math.max(2, Math.sqrt(v / m) * h) : 0; g.fillRect(x + .5, h - bh, bw - 1, bh); });
-    g.fillStyle = '#8d8a85'; g.font = '10px system-ui';
-    for (let d = t0; d <= t1; d += 86400) g.fillText(new Date(d * 1000).toLocaleDateString('it-IT', {day:'2-digit', month:'short', timeZone:'Europe/Rome'}), (d - t0) / (t1 - t0) * w + 2, 10);
+      g.fillStyle = css(past ? '--acc' : '--bar'); const bh = v ? Math.max(2, Math.sqrt(v / m) * (h - 20)) : 0; g.fillRect(x + .5, h - bh, bw - 1, bh); });
+    g.fillStyle = css('--mut'); g.font = '13px "Rethink Sans",system-ui';
+    for (let d = t0; d < t1 - 43200; d += 86400) g.fillText(new Date(d * 1000).toLocaleDateString('it-IT', {day:'numeric', ...(w > 380 ? {month:'short'} : {}), timeZone:'Europe/Rome'}), (d - t0) / (t1 - t0) * w + 2, 13);
   }
 
   let lastHour = -1, lastSeen = -1;
@@ -111,12 +111,12 @@ Promise.all([
       $('sW').textContent = Math.round(pal.ws[i]) + ' km/h';
       const d = Math.min(an.days.length - 1, Math.floor(i / 24)), fser = pal.fwi || an.fwi[wx.points.indexOf(pal)], fv = fser[d], fc = band(FWI_C, fv);
       an.fwi.forEach((f, k) => map.setFeatureState({source:'fwi', id:k}, {c: band(FWI_C, f[d])[2]}));
-      $('aF').textContent = Math.round(fv); $('aFc').textContent = fc[1]; $('aFc').style.background = fc[2];
+      $('aF').textContent = Math.round(fv); $('aFc').textContent = fc[1]; $('aFc').style.setProperty('--c', fc[2]);
       spark($('cF'), fser, d, v => band(FWI_C, v)[2], {bars:true, max:70});
       map.getSource('air').setData({type:'FeatureCollection', features: an.air.map(a => { const v = Math.round(a[ 'pm10' ][i] || 0);
         return {type:'Feature', geometry:{type:'Point', coordinates:[a.lon, a.lat]}, properties:{name:a.name, v, c:band(PM_C, v)[2], q:band(PM_C, v)[1]}}; })});
       const pv = Math.round(palAir.pm10[i] || 0), pc = band(PM_C, pv);
-      $('aP').textContent = pv; $('aPc').textContent = pc[1]; $('aPc').style.background = pc[2];
+      $('aP').textContent = pv; $('aPc').textContent = pc[1]; $('aPc').style.setProperty('--c', pc[2]);
       spark($('cP'), palAir.pm10, i, v => band(PM_C, v || 0)[2], {ref:50, max:100});
     }
     const cnt = {}; let seen = 0;
@@ -125,13 +125,13 @@ Promise.all([
       lastSeen = seen; const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
       $('aC').textContent = ids.length;
       const res = ids.reduce((s, c) => s + (an.comuni[c][2] || 0), 0);
-      $('aCp').textContent = !ids.length ? '' : res >= 1e6 ? (res / 1e6).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' milioni di residenti' : Math.round(res / 1000) + ' mila residenti';
-      $('aL').innerHTML = ids.slice(0, 5).map(c => `<li><span>${an.comuni[c][0]} <small>${an.comuni[c][1]}</small></span><b>${cnt[c]}</b></li>`).join('');
+      $('aCp').textContent = !ids.length ? '' : res >= 1e6 ? (res / 1e6).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' milioni di residenti in tutto' : Math.round(res / 1000) + ' mila residenti in tutto';
+      $('aL').innerHTML = ids.slice(0, 5).map(c => `<li><span>${an.comuni[c][0]} <span class="small mut">${an.comuni[c][1]}</span></span><b>${cnt[c]} focolai</b></li>`).join('');
     }
     $('sAct').textContent = hot.filter(p => p[2] <= t && t - p[2] < 43200).length;
     $('sTot').textContent = hot.filter(p => p[2] <= t).length;
     $('clock').firstChild.textContent = fmt.format(new Date(t * 1000));
-    slider.value = t; drawHist();
+    slider.value = t; slider.setAttribute('aria-valuetext', $('clock').firstChild.textContent); drawHist();
   }
 
   let playing = false, last = 0;
@@ -142,7 +142,8 @@ Promise.all([
     if (t >= t1) { t = t1; toggle(); }
     render(); requestAnimationFrame(loop);
   }
-  function toggle() { playing = !playing; last = 0; $('play').textContent = playing ? '❚❚' : '▶'; if (playing) requestAnimationFrame(loop); }
+  const icon = () => { $('play').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('play').setAttribute('aria-label', playing ? 'Pausa' : 'Avvia'); }; icon();
+  function toggle() { playing = !playing; last = 0; icon(); if (playing) requestAnimationFrame(loop); }
   $('play').onclick = toggle;
   slider.oninput = () => { t = +slider.value; render(); };
   cv.onclick = e => { t = t0 + e.offsetX / cv.clientWidth * (t1 - t0); render(); };
@@ -171,7 +172,7 @@ Promise.all([
   map.on('click', async e => {
     if (!e.silent && map.queryRenderedFeatures(e.point, {layers:['air']}).length) return;
     const {lng, lat} = e.lngLat, G = await geo(), com = G.find(lng, lat);
-    if (!com) { ptPop.setLngLat(e.lngLat).setHTML('<div style="font-weight:600">Fuori dalla terraferma siciliana</div><div style="color:#b9b5ae;font-size:12px;max-width:220px">Nessun dato di pericolo incendi qui: l\'indice vale solo per la vegetazione a terra.</div>').addTo(map); return; }
+    if (!com) { ptPop.setLngLat(e.lngLat).setHTML('<div style="font-weight:600">Fuori dalla terraferma siciliana</div><div style="color:var(--mut);font-size:14px;max-width:220px">Nessun dato di pericolo incendi qui: l\'indice vale solo per la vegetazione a terra.</div>').addTo(map); return; }
     // pesi a distanza inversa sui punti di griglia a terra entro 60 km (altrimenti il più vicino)
     let W = G.land.map(o => ({...o, d: kmTo(o.p.lon, o.p.lat, lng, lat)})).sort((x, y) => x.d - y.d);
     const nearest = W[0].d; W = W.filter(o => o.d <= 60); if (!W.length) W = [G.land.map(o => ({...o, d: kmTo(o.p.lon, o.p.lat, lng, lat)})).sort((x, y) => x.d - y.d)[0]];
@@ -184,18 +185,19 @@ Promise.all([
       fwi: an.fwi[0].map((_, d) => W.reduce((s, o, j) => s + an.fwi[o.k][d] * w[j], 0) / sw)};
     palAir = an.air.reduce((a, p) => kmTo(p.lon, p.lat, lng, lat) < kmTo(a.lon, a.lat, lng, lat) ? p : a);
     const aKm = Math.round(kmTo(palAir.lon, palAir.lat, lng, lat));
-    $('sWl').textContent = 'vento a ' + com.n; $('hF').textContent = 'Pericolo incendi · ' + com.n;
-    $('hP').textContent = "Qualità dell'aria · " + palAir.name + (aKm > 5 ? ` (a ${aKm} km)` : '');
+    $('sWl').textContent = 'Vento a ' + com.n; $('hF').textContent = com.n;
+    $('hP').textContent = palAir.name + (aKm > 5 ? ` (a ${aKm} km)` : '');
     lastHour = -1; render();
     const i = Math.max(0, Math.min(n - 1, Math.floor((t - t0) / wx.step))), d = Math.min(an.days.length - 1, Math.floor(i / 24)), fv = pal.fwi[d], fc = band(FWI_C, fv);
     if (e.silent) return;
-    ptPop.setLngLat(e.lngLat).setHTML(`<div style="font-weight:600">${esc(com.n)} <span style="color:#b9b5ae;font-weight:400">${esc(com.pr)}</span></div>
-      <div>Pericolo incendi: <b style="color:${fc[2]}">${Math.round(fv)} · ${fc[1]}</b></div>
+    ptPop.setLngLat(e.lngLat).setHTML(`<div style="font-weight:600">${esc(com.n)} <span style="color:var(--mut);font-weight:400">${esc(com.pr)}</span></div>
+      <div class="lv" style="--c:${fc[2]}">Pericolo ${fc[1].toLowerCase()}, indice ${Math.round(fv)}</div>
       <div>Vento ${Math.round(pal.ws[i])} km/h da ${DIR[Math.round(pal.wd[i] / 45) % 8]} · ${Math.round(pal.t[i])}° · umidità ${Math.round(pal.rh[i])}%</div>
-      <div style="color:#b9b5ae;font-size:11px;max-width:240px">${own ? 'Rianalisi ERA5-Land (~9 km) al centro del comune: condizioni del territorio comunale, non del singolo versante.' : `Stima interpolata da ${W.length} punti ERA5 a terra (griglia ~50 km, il più vicino a ${Math.round(nearest)} km).`}</div>`).addTo(map);
+      <div style="color:var(--mut);font-size:14px;max-width:240px">${own ? 'Rianalisi ERA5-Land (~9 km) al centro del comune: condizioni del territorio comunale, non del singolo versante.' : `Stima interpolata da ${W.length} punti ERA5 a terra (griglia ~50 km, il più vicino a ${Math.round(nearest)} km).`}</div>`).addTo(map);
   });
   // valore iniziale: Palermo calcolato allo stesso modo (non dal punto di griglia più vicino, che è in mare)
   map.fire('click', {lngLat: new maplibregl.LngLat(13.36, 38.115), point: map.project([13.36, 38.115]), silent: true});
+  document.fonts.ready.then(() => { lastHour = -1; render(); });
   dispatchEvent(new CustomEvent('ev-ready', {detail:{map, wx, hot, an, now: () => t}}));
   render();
 });

@@ -4,92 +4,73 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dopo l'Incendio</title>
-<link href="vendor/maplibre-gl.css" rel="stylesheet">
-<script src="vendor/maplibre-gl.js"></script>
-<script src="vendor/proj4.js"></script>
-<script src="vendor/geotiff.js"></script>
-<link rel="stylesheet" href="common.css">
-<script src="common.js"></script>
+<meta name="description" content="Cosa ha bruciato, che danni ha fatto e cosa può fare il Comune: le aree percorse dal fuoco in Sicilia.">
+<meta name="theme-color" content="#141518">
+<title>Dopo l'incendio · Fire Tracker Sicilia</title>
+<link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
+<link href="vendor/maplibre-gl.css?v=576b085f" rel="stylesheet">
+<script src="vendor/maplibre-gl.js?v=e877fe22"></script>
+<script src="vendor/proj4.js?v=a7aab96a"></script>
+<script src="vendor/geotiff.js?v=6cab0062"></script>
+<link rel="stylesheet" href="atlante.css?v=7cb069ec">
+<script src="common.js?v=df25c4cd"></script>
 <style>
-:root{--bg:#0e0f11;--panel:rgba(18,19,22,.94);--line:#2a2c31;--txt:#e9e6e1;--mut:#8d8a85;--fire:#ff6a00;--hot:#ffd166;--ok:#7cb342;--bad:#e53935}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,sans-serif}
-#map{position:fixed;inset:0}
-.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto}
-#side{top:16px;left:16px;bottom:16px;width:390px}#card{top:16px;right:56px;bottom:16px;width:400px;display:none}
-h1{font-size:16px;margin:0 0 2px}h1 span{color:var(--fire)}nav{font-size:12px;margin-bottom:10px}nav a{color:var(--mut);text-decoration:none;margin-right:10px}nav a.on{color:var(--txt);border-bottom:2px solid var(--fire)}
-h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 8px;font-weight:600}
-.sub{color:var(--mut);font-size:12px}.selC{font:600 15px/1.3 inherit;color:var(--txt);background:#1a1b1f;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-right:2px;cursor:pointer}.lead{font-size:15px;line-height:1.5;margin:8px 0 4px}.lead b{color:var(--hot)}
-.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0 4px}.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:7px;cursor:pointer;font:inherit;font-size:12px}.tabs button.on{background:#2a2c31;color:var(--txt)}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:#1a1b1f;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.2}.kpi small{color:var(--mut);font-size:11px;display:block}
-canvas.ch{width:100%;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--mut);margin-top:6px}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:2px}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block}
-.todo{list-style:none;margin:0;padding:0;counter-reset:t}.todo li{counter-increment:t;position:relative;padding:6px 0 6px 28px;border-bottom:1px solid var(--line);font-size:13px}.todo li::before{content:counter(t);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:var(--fire);color:#000;font-size:11px;font-weight:700;display:grid;place-items:center}.todo small{display:block;color:var(--mut);font-size:11px}
-.plan li{cursor:pointer}.plan li:hover{color:var(--hot)}
-#list{list-style:none;margin:0;padding:0}#list li{display:grid;grid-template-columns:26px 1fr auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:12px}#list li:hover{color:var(--hot)}#list .n{color:var(--mut)}
-.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600;color:#000;white-space:nowrap}.pA{background:var(--bad);color:#fff}.pM{background:var(--fire)}.pB{background:#555;color:#ddd}
-label.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin:6px 0;cursor:pointer}
-.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.btns a,.btns button,button.big{flex:1;text-align:center;text-decoration:none;background:#2a2c31;color:var(--txt);border:0;border-radius:8px;padding:8px 6px;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap}.btns a:hover,.btns button:hover{background:#3a3c42}
-button.big{display:block;width:100%;background:var(--fire);color:#000;font-weight:600;padding:10px;margin-top:10px}
-#card h3{font-size:20px;margin:0}.story{font-size:14px;line-height:1.55}.story p{margin:0 0 8px}
-table{width:100%;border-collapse:collapse;font-size:12px}td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
-.risk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.risk div{border-radius:8px;padding:6px 8px;font-size:12px;background:#1a1b1f;border-left:3px solid #555}.risk .hi{border-color:var(--bad)}.risk .me{border-color:var(--fire)}.risk .lo{border-color:var(--ok)}.risk b{display:block;font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summary{cursor:pointer;color:var(--txt)}
-.parc{max-height:120px;overflow:auto;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
-.x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer}
-.note{font-size:11px;color:var(--mut);margin-top:6px}
-#vw{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:10;flex-direction:column;padding:16px}
-#vw header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}#vw header h3{margin:0;font-size:16px;flex:1}
-#cmp{position:relative;flex:1;overflow:hidden;display:grid;place-items:center;cursor:ew-resize;user-select:none}
-#cmp canvas{position:absolute}#cA{clip-path:inset(0 50% 0 0)}
-#sl{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:50%;pointer-events:none;box-shadow:0 0 6px #000}
-.wait{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;font-size:13px;color:var(--txt);pointer-events:none;z-index:2}.wait[hidden]{display:none}
-.wait i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--fire);animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}#vw button:disabled{opacity:.4;cursor:default}.lbl:empty{display:none}
-.lbl{position:absolute;top:10px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px;font-size:12px}
-#vw footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}#vw footer .grp{display:flex;gap:4px;align-items:center;background:#1a1b1f;border-radius:8px;padding:4px 6px;font-size:12px}
-#vw button{background:#2a2c31;color:var(--txt);border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}#vw button:hover{background:#3a3c42}
-#vst{color:var(--mut);font-size:12px}
+#card .tag,#card .kpi div,#card input{background:var(--in)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:var(--card);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:22px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:14px;line-height:1.4}
+#lead b{color:var(--txt);font-weight:600}.note15{font-size:15px}
+.todo{counter-reset:t}.todo>li{counter-increment:t;position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line)}.todo>li::before{content:counter(t);position:absolute;left:0;top:11px;width:26px;height:26px;border-radius:50%;background:var(--card);font-size:14px;font-weight:600;display:grid;place-items:center}.todo small{display:block;color:var(--mut)}
+.plan button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}.plan button:hover{text-decoration:underline;text-underline-offset:3px}.plan button:focus-visible{outline:3px solid var(--txt);outline-offset:2px}
+.mix{display:flex;height:14px;border-radius:5px;overflow:hidden}.mix i{display:block}.key.left{justify-content:flex-start}
+.tag{display:inline-flex;align-items:center;gap:7px}.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.pA{--c:var(--k4)}.pM{--c:var(--k3)}.pB{--c:var(--bar)}
+#list button{width:100%;min-height:52px;display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 4px;font-size:15px;line-height:1.35}#list button:hover{background:var(--card)}#list .n{color:var(--mut)}
+#card section{display:flex;flex-direction:column;gap:8px}#card h3{font-size:17px;font-weight:600}#card p{color:var(--mut)}#card p b{color:var(--txt);font-weight:600}
+#card table{width:100%;border-collapse:collapse;font-size:15px}#card td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}#card td:last-child{text-align:right;padding-left:14px;font-variant-numeric:tabular-nums}
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.risk div{background:var(--in);border-radius:10px;padding:10px 12px;font-size:15px}.risk b{display:flex;align-items:center;gap:7px;font-weight:600}.risk b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.risk .hi{--c:var(--k4)}.risk .me{--c:var(--k3)}.risk .lo{--c:var(--k1)}
+.parc{max-height:200px;overflow:auto;font-size:14px;color:var(--mut)}
+.src2 li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chips span{background:var(--card);border-radius:6px;padding:1px 8px;font-size:14px}.bib{font-size:14px;color:var(--mut);padding-left:22px;list-style:decimal}
+#vw{--bg:#141518;--card:#2a2c32;--line:#3a3d44;--txt:#f1ede7;--mut:#aeaaa3;--ink:#141518;position:fixed;inset:0;background:#0b0c0e;color:var(--txt);display:none;z-index:10;flex-direction:column;gap:10px;padding:16px}
+#vw header{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}#vw header h2{flex:1 1 200px}#vw .btn:disabled{opacity:.4;cursor:default}
+#cmp{position:relative;flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:none}#cmp canvas{position:absolute}#cA{clip-path:inset(0 50% 0 0)}
+#sl{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:50%;pointer-events:none;box-shadow:0 0 6px #000}#sl::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#141518;font-size:22px;display:grid;place-items:center}
+.wait{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;pointer-events:none;z-index:2}.wait i{width:40px;height:40px;border-radius:50%;border:3px solid #fff3;border-top-color:#ff6a00;animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}
+.lbl{position:absolute;top:10px;background:#000a;padding:4px 10px;border-radius:6px;font-size:14px;pointer-events:none}.lbl:empty{display:none}
+#vw footer{display:flex;gap:8px 24px;flex-wrap:wrap;align-items:center}#vw .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px}#vw .grp b{font-weight:600}#vw .btn{padding:8px 13px;font-size:15px}
 #print{display:none}
-.bs{display:none}.banner{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(255,209,102,.95);color:#1a1a1a;font-size:12px;font-weight:600;padding:5px 12px;border-radius:16px;white-space:nowrap;pointer-events:none}
-.src{list-style:none;margin:0;padding:0}.src li{padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.src li b{color:var(--txt)}.src a{text-decoration:none;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{background:#2a2c31;border-radius:9px;padding:1px 7px;font-size:11px;color:var(--txt)}
-.bib{font-size:11px;color:var(--mut);margin:6px 0 0;padding-left:18px}.bib li{margin-bottom:3px}
-@media(max-width:1100px){.banner{top:auto;bottom:56px;white-space:normal;text-align:center;width:max-content;max-width:80vw}}
-@media(max-width:700px){#side{bottom:auto;right:16px;width:auto;max-height:50vh}#card{left:8px;right:8px;top:30vh;bottom:8px;width:auto}}
-@media print{#map,#side,#card,#vw{display:none!important}body{background:#fff;color:#000;font-size:11px}#print{display:block;padding:10mm}#print td,#print th{border:1px solid #999;padding:3px 5px;text-align:left}#print h1{font-size:16px}}
+@media(max-width:600px){#vw{padding:10px}#vw .grp{width:100%}#vw .d{order:9;width:100%;color:var(--mut);font-size:14px}}
+@media print{#app,#vw{display:none!important}body{background:#fff;color:#000;font-size:11px}#print{display:block;padding:10mm}#print table{width:100%;border-collapse:collapse}#print td,#print th{border:1px solid #999;padding:3px 5px;text-align:left}#print h1{font-size:16px}}
 </style>
 </head>
-<body>
-<div id="map"></div>
-<div class="banner"><span class="bl">Elaborazione sperimentale da dati satellitari</span><span class="bs">Dati sperimentali</span> · non è il catasto ufficiale del Comune</div>
-<div id="side" class="panel">
-  <h1>Fire Tracker <span>Sicilia</span></h1>
-  <div class="sub" id="head"></div>
-  <div class="tabs"><button data-t="tD" class="on">Panoramica</button><button data-t="tA">Aree</button><button data-t="tM">Metodo e fonti</button></div>
-
-  <div id="tD">
-    <p class="lead" id="lead"></p>
-    <div class="kpi" id="kpi"></div>
-    <h2>Cosa deve fare il Comune</h2><ol class="todo" id="todo"></ol>
-    <h2>Priorità di intervento</h2><ol class="todo plan" id="plan"></ol>
-    <h2>Quando ha bruciato (ettari per mese)</h2><canvas class="ch" id="chM" height="90"></canvas>
-    <h2>Cosa ha bruciato</h2><div class="bar" id="lcBar"></div><div class="legend" id="lcLeg"></div>
-    <h2>Rilevamenti satellitari nel comune, <span id="yrR">2001–2025</span></h2><canvas class="ch" id="chY" height="80"></canvas><div class="note" id="yNote"></div>
-    <div id="pressBox" hidden><h2>I giorni del fuoco, secondo i giornali</h2><ol class="src" id="press"></ol></div>
-    <h2>Documenti</h2>
-    <div class="btns"><button id="bCsv">Elenco particelle (CSV)</button><button id="bGeo">Perimetri (GeoJSON)</button><button data-do="print">Stampa per l'albo</button></div>
+<body class="m">
+<div id="app">
+<header id="intro">
+  <div><div class="top"><a class="brand" href="./">Fire Tracker <span>Sicilia</span></a><button class="ico" id="theme" type="button"></button></div>
+  <div id="nav"></div></div>
+  <select id="selC" class="field" aria-label="Comune e anno"></select>
+  <div class="blk" aria-live="polite"><h1 id="ans">Carico le aree bruciate…</h1><p id="lead"></p></div>
+  <p class="warn note15">Elaborazione sperimentale da dati satellitari: non è il catasto ufficiale del Comune.</p>
+</header>
+<main id="mapw"><div id="map" role="region" aria-label="Mappa delle aree bruciate"></div>
+  <div class="under"><p>Gravità del fuoco in ogni area</p><ul class="key" id="key"></ul>
+    <label class="chk small" id="efW" hidden><input type="checkbox" id="onlyE" checked> Mostra i perimetri EFFIS (tratteggio azzurro)</label>
+    <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, Copernicus, ESA, Agenzia delle Entrate, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, OpenMapTiles. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</p></div></main>
+<div id="data">
+  <article id="card" hidden aria-label="L'area scelta"></article>
+  <div id="pan" style="display:contents">
+  <div class="seg" id="tabs" role="group" aria-label="Cosa leggere"><button type="button" data-t="tD" aria-pressed="true">Panoramica</button><button type="button" data-t="tA" aria-pressed="false">Aree</button><button type="button" data-t="tM" aria-pressed="false">Metodo</button></div>
+  <div id="tD" style="display:contents">
+    <section class="blk"><h2>In numeri</h2><div class="kpi" id="kpi"></div></section>
+    <section class="blk"><h2>Cosa deve fare il Comune</h2><ol class="todo" id="todo"></ol></section>
+    <section class="blk"><h2>Da dove cominciare</h2><ol class="todo plan" id="plan"></ol></section>
+    <section class="blk"><h2>Quando ha bruciato, in ettari</h2><canvas class="ch" id="chM"></canvas></section>
+    <section class="blk"><h2>Cosa ha bruciato</h2><div class="mix" id="lcBar"></div><ul class="key left" id="lcLeg"></ul></section>
+    <section class="blk"><h2>Rilevamenti nel comune, <span id="yrR">dal 2001</span></h2><canvas class="ch" id="chY"></canvas><p class="small" id="yNote"></p></section>
+    <section class="blk" id="pressBox" hidden><h2>I giorni del fuoco, secondo i giornali</h2><ol class="src2" id="press"></ol></section>
+    <section class="blk"><h2>Documenti</h2><div class="acts"><button class="btn" type="button" id="bCsv">Particelle (CSV)</button><button class="btn" type="button" id="bGeo">Perimetri (GeoJSON)</button><button class="btn" type="button" data-do="print">Stampa per l'albo</button></div></section>
   </div>
-
-  <div id="tA" hidden>
-    <label class="chk"><input type="checkbox" id="onlyV"> Solo boschi e pascoli (soggetti a vincolo)</label>
-    <label class="chk"><input type="checkbox" id="onlyP"> Solo priorità alta</label>
-    <label class="chk" id="efW" hidden><input type="checkbox" id="onlyE" checked> Perimetri EFFIS (Copernicus) <span style="color:#7ee0ff">- - -</span></label>
-    <div class="legend" id="leg"></div>
-    <ul id="list"></ul>
-  </div>
-
+  <section id="tA" class="blk" hidden><h2 id="nA">Aree</h2>
+    <div><label class="chk"><input type="checkbox" id="onlyV"> Solo boschi e pascoli, soggetti a vincolo</label>
+    <label class="chk"><input type="checkbox" id="onlyP"> Solo priorità alta</label></div>
+    <ul id="list"></ul></section>
   <div id="tM" hidden>
     <details open><summary>Cosa dice la legge</summary>
       <p>La legge 353/2000 (art. 10) obbliga i comuni a censire ogni anno le aree percorse dal fuoco e a pubblicarle all'albo pretorio. Su <b>boschi e pascoli</b> bruciati: 15 anni di destinazione d'uso immutabile; 10 anni di divieto di costruire, pascolare e cacciare; 5 anni senza rimboschimenti con fondi pubblici non autorizzati. Senza catasto aggiornato i vincoli, che servono a scoraggiare gli incendi dolosi, non si applicano.</p></details>
@@ -98,27 +79,26 @@ a{color:var(--hot)}details{margin-top:10px;color:var(--mut);font-size:12px}summa
     <details><summary>Confronto con EFFIS (Copernicus)</summary><p id="mEf"></p></details>
     <details><summary>Impatto: dati usati</summary>
       <p>Pendenze: Copernicus DEM 30 m. Edifici e strade: OpenStreetMap. Aree protette: Natura 2000 (EEA). Copertura del suolo: ESA WorldCover 2021, una mappa da satellite che può scambiare per pascolo anche incolti o campi a riposo: il vincolo va confermato dal Comune. Particelle: cartografia catastale dell'Agenzia delle Entrate (settembre 2026, CC BY 4.0); una particella è in elenco se è bruciata per almeno 400 m² o per almeno il 10%.</p></details>
-    <details open><summary>Stime di costo: parametri e affidabilità</summary>
-      <table id="pTab"></table>
+    <details><summary>Stime di costo: parametri e affidabilità</summary>
+      <div class="tabw" tabindex="0" role="region" aria-label="Parametri di stima"><table id="pTab"></table></div>
       <p>Le stime economiche sono <b>ordini di grandezza</b> per orientare le priorità, non perizie. I prezzi vanno sostituiti con il prezzario regionale vigente e i sopralluoghi.</p></details>
     <details><summary>Limiti</summary>
       <p>Incendi piccoli o non visti dal satellite mancano; i bordi hanno un margine di circa 20 m; le particelle sul bordo vanno verificate. La bozza va validata dall'ufficio tecnico con i rilievi del Corpo Forestale prima dell'approvazione.</p></details>
   </div>
+  </div>
+</div>
 </div>
 
-<div id="card" class="panel"><button class="x" data-do="hide">×</button><div id="cb"></div></div>
-
-<div id="vw">
-  <header><h3 id="vT"></h3><span id="vst" role="status"></span><button data-do="vwOff">Chiudi ×</button></header>
-  <div id="cmp"><canvas id="cB"></canvas><canvas id="cA"></canvas><div id="sl"></div><div class="wait" id="wA" style="left:37%" hidden><i></i>Prima</div><div class="wait" id="wB" style="left:63%" hidden><i></i>Dopo</div><span class="lbl" id="lA" style="left:10px"></span><span class="lbl" id="lB" style="right:10px"></span></div>
+<div id="vw" role="dialog" aria-modal="true" aria-labelledby="vT">
+  <header><h2 id="vT"></h2><span id="vst" class="small mut" role="status"></span><button class="btn" type="button" id="vX" data-do="vwOff">Chiudi</button></header>
+  <div id="cmp"><canvas id="cB"></canvas><canvas id="cA"></canvas><div id="sl"></div><div class="wait" id="wA" style="left:30%" hidden><i></i>Prima</div><div class="wait" id="wB" style="left:70%" hidden><i></i>Dopo</div><span class="lbl" id="lA" style="left:10px"></span><span class="lbl" id="lB" style="right:10px"></span></div>
   <footer>
-    <div class="grp">Prima <button data-do="step,pre,1">◀</button><span id="dA"></span><button data-do="step,pre,-1">▶</button><button data-do="save,cA,prima">Scarica</button><button data-do="tab,cA">Apri</button></div>
-    <div class="grp">Dopo <button data-do="step,post,-1">◀</button><span id="dB"></span><button data-do="step,post,1">▶</button><button data-do="save,cB,dopo">Scarica</button><button data-do="tab,cB">Apri</button></div>
-    <span class="note">Sentinel-2, colori reali, 10 m per pixel. Si scarica solo il riquadro dell'area. Trascina per confrontare.</span>
+    <div class="grp"><b>Prima</b><button class="btn" type="button" data-do="step,pre,1" aria-label="Immagine precedente">&larr;</button><span class="d" id="dA"></span><button class="btn" type="button" data-do="step,pre,-1" aria-label="Immagine successiva">&rarr;</button><button class="btn" type="button" data-do="save,cA,prima">Scarica</button><button class="btn" type="button" data-do="tab,cA">Apri</button></div>
+    <div class="grp"><b>Dopo</b><button class="btn" type="button" data-do="step,post,-1" aria-label="Immagine precedente">&larr;</button><span class="d" id="dB"></span><button class="btn" type="button" data-do="step,post,1" aria-label="Immagine successiva">&rarr;</button><button class="btn" type="button" data-do="save,cB,dopo">Scarica</button><button class="btn" type="button" data-do="tab,cB">Apri</button></div>
+    <span class="small mut">Trascina per confrontare. Sentinel-2, 10 m per pixel: si scarica solo il riquadro dell'area.</span>
   </footer>
 </div>
 <div id="print"></div>
-
-<script src="catasto.js"></script>
+<script src="catasto.js?v=3b955d06"></script>
 </body>
 </html>

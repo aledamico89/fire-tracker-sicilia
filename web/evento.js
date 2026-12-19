@@ -1,11 +1,8 @@
 // Pagina evento: particelle del vento, fumo simulato, satellite reale prima/dopo. Si aggancia ai dati del replay (evento 'ev-ready').
 window.EVT = (() => {
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:min(560px,92vw)';
-  document.addEventListener('DOMContentLoaded', () => document.body.append(box));
   return (id, text, ms) => {
     let el = document.getElementById(id);
-    if (!el) { el = document.createElement('div'); el.id = id; el.style.cssText = 'background:rgba(18,19,22,.94);border:1px solid #ffd166;color:#e9e6e1;font:12px/1.4 system-ui,sans-serif;padding:6px 12px;border-radius:14px;text-align:center'; box.append(el); }
+    if (!el) { el = document.createElement('div'); el.id = id; document.getElementById('msg').append(el); }
     el.style.display = text ? 'block' : 'none'; el.textContent = text || '';
     clearTimeout(el._t); if (text && ms) el._t = setTimeout(() => el.style.display = 'none', ms);
   };
@@ -33,7 +30,7 @@ addEventListener('ev-ready', ({detail: E}) => {
   let W = 0, H = 0;
   const size = () => { const r = devicePixelRatio || 1; W = cw.clientWidth; H = cw.clientHeight; for (const [c, g] of [[cw, gw], [cs, gs]]) { c.width = W * r; c.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); } };
   size(); new ResizeObserver(size).observe(cw);
-  const mobile = matchMedia('(max-width:700px)').matches, N = mobile ? 600 : 1400;
+  const mobile = matchMedia('(max-width:1023px)').matches, N = mobile ? 600 : 1400;
   const seed = () => { const b = map.getBounds(); return {lon: b.getWest() + Math.random() * (b.getEast() - b.getWest()), lat: b.getSouth() + Math.random() * (b.getNorth() - b.getSouth()), age: Math.random() * 90}; };
   let parts = [], smoke = [], moving = false;
   map.on('movestart', () => { moving = true; gw.clearRect(0, 0, W, H); });
@@ -116,7 +113,7 @@ addEventListener('ev-ready', ({detail: E}) => {
   // ---- satellite reale prima/dopo: solo il riquadro inquadrato, letto dai file Sentinel-2 (COG) su AWS
   const UTM = '+proj=utm +zone=33 +datum=WGS84 +units=m +no_defs', SPLIT = Date.UTC(2023, 6, 24) / 1000;
   let key = null, timer = null, busy = false;
-  const lbl = (t, ms) => EVT('s2Msg', t ? '🛰 ' + t : '', ms);
+  const lbl = (t, ms) => EVT('s2Msg', t, ms);
   const hide = () => { if (map.getLayer('s2')) map.setLayoutProperty('s2', 'visibility', 'none'); };
   async function s2() {
     if (!$('lS2').checked) { hide(); lbl(''); key = null; return; }
@@ -173,7 +170,7 @@ addEventListener('ev-ready', async ({detail: E}) => {
   map.addLayer({id: 'ac-pos', type: 'circle', source: 'ac-pos', paint: {'circle-radius': 6, 'circle-color': ['match', ['get', 'tipo'], 'elicottero', '#7fdcff', '#ffe14d'], 'circle-stroke-color': '#000', 'circle-stroke-width': 2}});
   const pop = new maplibregl.Popup({closeButton: false, offset: 10});
   map.on('mousemove', 'ac-pos', e => { const p = e.features[0].properties;
-    pop.setLngLat(e.lngLat).setHTML(`<b>${p.tipo == 'elicottero' ? 'Elicottero' : 'Canadair'} ${p.r || ''}</b><div>${p.cs || ''} · ${p.alt} m di quota</div><div style="color:#b9b5ae;font-size:11px">posizione ADS-B reale (adsb.lol)</div>`).addTo(map); });
+    pop.setLngLat(e.lngLat).setHTML(`<b>${p.tipo == 'elicottero' ? 'Elicottero' : 'Canadair'} ${p.r || ''}</b><div>${p.cs || ''} · ${p.alt} m di quota</div><div style="color:var(--mut);font-size:14px">posizione ADS-B reale (adsb.lol)</div>`).addTo(map); });
   map.on('mouseleave', 'ac-pos', () => pop.remove());
   const vis = () => $('lAc').checked;
   $('lAc').onchange = () => { ['ac-tr', 'ac-pos'].forEach(l => map.setLayoutProperty(l, 'visibility', vis() ? 'visible' : 'none')); last = -1; tick(); };
@@ -203,7 +200,7 @@ addEventListener('ev-ready', async ({detail: E}) => {
     }
     map.getSource('ac-tr').setData({type: 'FeatureCollection', features: lines});
     map.getSource('ac-pos').setData({type: 'FeatureCollection', features: pos});
-    EVT('acMsg', off && `✈ ${off} ${off == 1 ? 'mezzo aereo' : 'mezzi aerei'} in missione ma fuori copertura dei ricevitori in questo momento: a bassa quota tra i rilievi il segnale si perde. L'assenza di traccia non significa assenza di intervento.`);
+    EVT('acMsg', off && `${off} ${off == 1 ? 'mezzo aereo' : 'mezzi aerei'} in missione ma fuori copertura dei ricevitori in questo momento: a bassa quota tra i rilievi il segnale si perde. L'assenza di traccia non significa assenza di intervento.`);
   }
   setInterval(tick, 250);
 });

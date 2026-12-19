@@ -2,24 +2,27 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://firetracker-sicilia.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://firetracker-sicilia.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy e note legali · Fire Tracker Sicilia</title>
-<link rel="stylesheet" href="common.css">
-<script src="common.js"></script>
+<meta name="theme-color" content="#141518">
+<link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="atlante.css?v=7cb069ec">
+<script src="common.js?v=df25c4cd"></script>
 <style>
-html,body{margin:0;background:#0e0f11;color:#e9e6e1;font:16px/1.6 system-ui,-apple-system,sans-serif}
-main{max-width:680px;margin:0 auto;padding:88px 20px 60px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:38px 0 8px}h3{font-size:16px;margin:22px 0 4px}
-p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;font-size:14px}
-.box{border:1px solid #6b5520;background:#221d10;border-radius:10px;padding:14px 16px;margin:20px 0}
-#gcopt{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;margin:6px 0;border:1px solid #6b5520;border-radius:8px;background:#221d10;color:inherit;cursor:pointer}#gcopt:focus-visible{outline:2px solid #ff9a4d;outline-offset:2px}
+#page{max-width:720px;margin:0 auto;padding:26px 20px 60px}main{padding-top:34px}
+main h1{margin-bottom:6px}main h2{font-size:22px;margin:40px 0 8px}main h3{font-size:17px;font-weight:600;margin:24px 0 4px}
+main p,main ul{margin:0 0 12px}main ul{padding-left:22px;list-style:disc}main .mut{font-size:15px}.box{background:var(--card);border-radius:12px;padding:16px 20px;margin:22px 0}
+#gcopt{border:0;border-radius:10px;background:var(--card);min-height:44px;padding:10px 16px;margin:6px 0;font-weight:500}#gcopt:hover{box-shadow:inset 0 0 0 2px var(--line)}#data{padding:28px 0 0}
 </style>
 </head>
 <body>
+<div id="page">
+  <div><div class="top"><a class="brand" href="./">Fire Tracker <span>Sicilia</span></a><button class="ico" id="theme" type="button"></button></div>
+  <div id="nav"></div></div>
 <main>
 <h1>Privacy e note legali</h1>
-<p class="mut">Ultimo aggiornamento: 14 dicembre 2026</p>
+<p class="mut">Ultimo aggiornamento: 18 dicembre 2026</p>
 
 <div class="box"><b>Questo sito non serve per le emergenze.</b> Se vedi un incendio chiama il <b>112</b> o il <b>1515</b>. I dati possono arrivare in ritardo, mancare o essere sbagliati.</div>
 
@@ -58,7 +61,7 @@ p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;fon
 </ul>
 
 <h2 id="privacy">Privacy</h2>
-<p><b>In breve:</b> il sito non imposta cookie, non ti chiede di registrarti, non fa profilazione e non mostra pubblicità. Conta le visite in forma anonima.</p>
+<p><b>In breve:</b> il sito non imposta cookie, non ti chiede di registrarti, non fa profilazione e non mostra pubblicità. Conta le visite in forma anonima. Il comune e il tema che scegli nelle pagine Rischio e Storico restano salvati solo nel tuo browser.</p>
 
 <h3>Titolare del trattamento</h3>
 <p>Alessio D'Amico, raggiungibile dalla <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=note-privacy#contact" target="_blank" rel="noopener">pagina contatti</a>.</p>
@@ -82,7 +85,7 @@ p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;fon
 <p><span id="gcst" role="status"></span> <button id="gcopt" type="button">Non contare le mie visite</button></p>
 
 <h3>Cosa resta sul tuo dispositivo</h3>
-<p>Se scegli di non essere contato, il browser salva solo questa preferenza. Il nome del comune che cerchi e la chiave di accesso agli elenchi riservati sono elaborati solo nel tuo browser: non vengono inviati né salvati.</p>
+<p>Se scegli di non essere contato, il browser salva solo questa preferenza. Il comune che cerchi e le chiavi di accesso sono elaborati solo nel tuo browser e non vengono inviati. Le chiavi non vengono salvate; l'ultimo comune scelto nelle pagine Rischio e Storico resta memorizzato sul tuo dispositivo finché non torni a «Tutta la Sicilia».</p>
 
 <h3>Se mi contatti</h3>
 <p>Il tuo indirizzo e il contenuto del messaggio sono usati solo per risponderti e gestire la segnalazione, e conservati per il tempo necessario.</p>
@@ -93,5 +96,7 @@ p,ul{margin:0 0 12px}ul{padding-left:20px}a{color:#ff9a4d}.mut{color:#a5a29c;fon
 <h3>I tuoi diritti</h3>
 <p>Puoi chiedere accesso, rettifica, cancellazione o limitazione dei tuoi dati e opporti al trattamento (articoli 15-22 del GDPR), scrivendo dalla pagina contatti indicata sopra. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 </main>
+<div id="data"></div>
+</div>
 </body>
 </html>

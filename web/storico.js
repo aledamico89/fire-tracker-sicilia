@@ -1,79 +1,75 @@
-const $ = id => document.getElementById(id);
-const nf = n => n.toLocaleString('it-IT');
-function bars(cv, vals, labels, hi = -1, color = '#ff6a00') {
-  const w = cv.clientWidth, h = cv.clientHeight, g = cv.getContext('2d'), m = Math.max(...vals, 1), n = vals.length, bw = w / n, lh = 12;
-  cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; g.scale(devicePixelRatio, devicePixelRatio);
-  g.font = '10px system-ui'; g.textAlign = 'center';
-  vals.forEach((v, i) => { const bh = v / m * (h - lh - 2); g.fillStyle = i === hi ? '#ffd166' : color; g.globalAlpha = hi < 0 || i === hi ? 1 : .6;
-    g.fillRect(i * bw + 1, h - lh - bh, bw - 2, bh); g.globalAlpha = 1;
-    if (labels[i]) { g.fillStyle = '#8d8a85'; g.fillText(labels[i], i * bw + bw / 2, h - 1); } });
-}
-const map = new maplibregl.Map({container:'map', maxPitch:0, dragRotate:false, touchPitch:false, center:[14.1, 37.55], zoom:7.4, style:{version:8, sources:{
-  sat: FT.sat},
-  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.55, 'raster-saturation':-.6}}]}});
-map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
-FT.enhance(map, {flat:true});
-new ResizeObserver(() => map.resize()).observe($('map'));
+const $ = id => document.getElementById(id), nf = n => n.toLocaleString('it-IT'), {css, esc, small} = FT;
+const HOME = [[12.35, 36.6], [15.72, 38.84]], light = () => document.documentElement.dataset.theme === 'light';
+const map = FT.map({maxPitch:0, dragRotate:false, touchPitch:false, bounds:HOME, fitBoundsOptions:{padding:FT.pad(16)}, maxBounds:[[5, 31.5], [23, 43.5]], maxZoom:13,
+  style:{version:8, sources:{sat:FT.sat}, layers:[{id:'sea', type:'background', paint:{'background-color':css('--sea')}},
+    {id:'sat', type:'raster', source:'sat', paint:FT.tone()}]}});
+map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+let still = true; map.on('movestart', e => { if (e.originalEvent) still = false; });
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? {duration:0} : {};
+const home = (o = {}) => { still = true; map.fitBounds(HOME, {padding:FT.pad(16), ...o}); };
+const ro = new ResizeObserver(() => { map.resize(); if (still) home({duration:0}); }); ro.observe($('map')); ro.observe(document.querySelector('.under'));
 
-Promise.all([fetch('data/history.json').then(r => r.json()), fetch('data/comuni.geojson').then(r => r.json()), new Promise(r => map.once('style.load', r))])
+const get = f => fetch('data/' + f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
+Promise.all([get('history.json'), get('comuni.geojson'), new Promise(r => map.once('style.load', r))])
 .then(([H, G]) => {
-  const C = H.comuni, ign = C.map(c => c[4]), rank = [...ign.keys()].sort((a, b) => ign[b] - ign[a]);
-  FT.search(map, C.map(c => c[0]), G, i => show(i));
-  $('sDet').textContent = nf(H.det.reduce((a, b) => a + b));
-  $('sIgn').textContent = nf(H.ign.reduce((a, b) => a + b));
-  $('sRec').textContent = nf(H.cells.filter(c => c[2] >= 5).length);
-  const yl = H.years.map(y => y % 5 === 0 && y < H.years.at(-1) ? y : ''), drawAll = () => {
-    bars($('cYear'), H.ign, yl);
-    bars($('cMonth'), H.month, ['G','F','M','A','M','G','L','A','S','O','N','D']);
-    bars($('cWday'), H.wday, ['lun','mar','mer','gio','ven','sab','dom'], -1);
-  };
+  const C = H.comuni, Y0 = H.years[0], Y1 = H.years.at(-1), YL = H.years.map(String), ign = C.map(c => c[4]), rank = [...ign.keys()].sort((a, b) => ign[b] - ign[a]);
+  const tot = H.ign.reduce((a, b) => a + b), rec = H.cells.filter(c => c[2] >= 5).length;
+  $('sDet').textContent = nf(H.det.reduce((a, b) => a + b)); $('sIgn').textContent = nf(tot); $('sRec').textContent = nf(rec);
   const wk = (H.wday[5] + H.wday[6]) / 2, wd = H.wday.slice(0, 5).reduce((a, b) => a + b) / 5;
   $('wNote').textContent = `Sabato e domenica: +${Math.round((wk / wd - 1) * 100)}% di inneschi rispetto alla media dei giorni feriali. Il meteo non conosce il calendario: è un indizio di origine umana.`;
-  $('top').innerHTML = rank.slice(0, 10).map(i => `<li data-i="${i}"><span>${C[i][0]} <small style="color:var(--mut)">${C[i][1]}</small></span><b>${nf(C[i][4])}</b></li>`).join('');
+  $('top').innerHTML = rank.slice(0, 10).map((i, k) => `<li><button data-i="${i}" type="button"><span class="n">${k + 1}</span><span class="nm">${esc(C[i][0])} <span class="small mut">${esc(C[i][1])}</span></span><span class="v">${nf(C[i][4])}</span></button></li>`).join('');
 
-  const CELL_C = ['step', ['get','y'], '#6b2a14', 2, '#a3360f', 5, '#ff6a00', 10, '#ffd166'];
-  const COM_C = ['step', ['coalesce', ['feature-state','v'], 0], 'rgba(0,0,0,0)', 1, '#4a2414', 5, '#7a3412', 15, '#b8460b', 40, '#ff6a00', 100, '#ffd166'];
+  let cells = true, sel = -1;
   map.addSource('com', {type:'geojson', data:G});
   map.addSource('cells', {type:'geojson', data:{type:'FeatureCollection', features:H.cells.map(c => ({type:'Feature', properties:{y:c[2]}, geometry:{type:'Point', coordinates:[c[0], c[1]]}}))}});
-  map.addLayer({id:'com-fill', type:'fill', source:'com', layout:{visibility:'none'}, paint:{'fill-color':COM_C, 'fill-opacity':.75}});
-  map.addLayer({id:'cells', type:'circle', source:'cells', paint:{'circle-color':CELL_C, 'circle-opacity':['step',['get','y'],.45,2,.75,5,.95],
-    'circle-radius':['interpolate',['exponential',2],['zoom'],7,1.3,10,6,13,48]}});
-  map.addLayer({id:'com-line', type:'line', source:'com', paint:{'line-color':['case',['boolean',['feature-state','sel'],false],'#fff','rgba(255,255,255,.18)'],
-    'line-width':['case',['boolean',['feature-state','sel'],false],2.5,.5]}});
-  map.addLayer({id:'com-hit', type:'fill', source:'com', paint:{'fill-opacity':0}});
+  map.addLayer({id:'com-fill', type:'fill', source:'com', paint:{'fill-opacity':.8}});
+  map.addLayer({id:'cells', type:'circle', source:'cells', paint:{'circle-radius':['interpolate', ['exponential', 2], ['zoom'], 7, 1.3, 10, 6, 13, 48]}});
+  map.addLayer({id:'veil', type:'fill', source:'com', paint:{}});   // il comune scelto resta pieno, gli altri arretrano appena
+  map.addLayer({id:'com-line', type:'line', source:'com', paint:{'line-width':.5}});
+  map.addLayer({id:'on', type:'line', source:'com', filter:['==', ['id'], -1], layout:{'line-join':'round'}, paint:{'line-width':2.5}});
   C.forEach((c, i) => map.setFeatureState({source:'com', id:i}, {v:c[4]}));
 
-  const legend = (items, title) => $('leg').innerHTML = title + items.map(([c, l]) => `<i style="background:${c}" title="${l}"></i>${l}`).join('');
-  const view = cells => {
-    $('vCells').classList.toggle('on', cells); $('vCom').classList.toggle('on', !cells);
-    map.setLayoutProperty('cells', 'visibility', cells ? 'visible' : 'none');
-    map.setLayoutProperty('com-fill', 'visibility', cells ? 'none' : 'visible');
-    cells ? legend([['#6b2a14','1'],['#a3360f','2'],['#ff6a00','5'],['#ffd166','10+']], 'anni con fuoco:&nbsp;')
-          : legend([['#4a2414','1'],['#7a3412','5'],['#b8460b','15'],['#ff6a00','40'],['#ffd166','100+']], 'inneschi:&nbsp;');
-  };
-  $('vCells').onclick = () => view(true); $('vCom').onclick = () => view(false); view(true);
-
-  let sel = -1;
-  function show(i) {
-    if (sel >= 0) map.setFeatureState({source:'com', id:sel}, {sel:false});
-    sel = i; map.setFeatureState({source:'com', id:i}, {sel:true});
-    const c = C[i], yrs = c[3].filter(v => v).length, lastI = c[3].map(v => v > 0).lastIndexOf(true);
-    $('cName').textContent = c[0]; $('cSub').textContent = `Provincia ${c[1]}` + (c[2] ? ` · ${nf(c[2])} residenti` : '');
-    $('kIgn').textContent = nf(c[4]); document.querySelectorAll('.yrR').forEach(e => e.textContent = H.years[0] + '–' + H.years.at(-1)); $('kYrs').textContent = yrs; $('kLast').textContent = lastI >= 0 ? H.years[lastI] : '–';
-    $('kRank').textContent = c[4] ? rank.indexOf(i) + 1 + 'º su ' + C.length : '–';
-    $('card').style.display = 'block'; bars($('cCom'), c[3], yl);
+  const CELL = [['--e2', 1], ['--e3', 2], ['--e4', 5], ['--e5', 10]], COM = [['--e1', 1], ['--e2', 5], ['--e3', 15], ['--e4', 40], ['--e5', 100]];
+  function draw() {   // colori, legenda e grafici: si rifanno quando cambiano tema o vista
+    const L = light(), vis = (l, v) => map.setLayoutProperty(l, 'visibility', v ? 'visible' : 'none'), step = (v, S, zero) => ['step', v, zero, ...S.flatMap(([c, n]) => [n, css(c)])];
+    map.setPaintProperty('sea', 'background-color', css('--sea')); Object.entries(FT.tone()).forEach(([k, v]) => map.setPaintProperty('sat', k, v)); vis('cells', cells); vis('com-fill', !cells);
+    map.setPaintProperty('com-fill', 'fill-opacity', L ? .88 : .8);
+    map.setPaintProperty('com-fill', 'fill-color', step(['coalesce', ['feature-state', 'v'], 0], COM, 'rgba(0,0,0,0)'));
+    map.setPaintProperty('cells', 'circle-color', step(['get', 'y'], CELL.slice(1), css('--e2'))); map.setPaintProperty('cells', 'circle-opacity', ['step', ['get', 'y'], L ? .7 : .55, 2, .8, 5, .95]);
+    map.setPaintProperty('com-line', 'line-color', css('--edge')); map.setPaintProperty('com-line', 'line-opacity', L ? .5 : .18); map.setPaintProperty('on', 'line-color', css('--sel'));
+    map.setPaintProperty('veil', 'fill-color', css('--sea')); map.setPaintProperty('veil', 'fill-opacity', sel < 0 ? 0 : ['case', ['==', ['id'], sel], 0, .38]); map.setFilter('on', ['==', ['id'], sel]);
+    $('keyT').textContent = cells ? `Quanti anni diversi ha bruciato ogni chilometro quadrato, dal ${Y0}` : `Inneschi stimati per comune, dal ${Y0}`;
+    $('key').innerHTML = (cells ? CELL : COM).map(([c, n], i, S) => { const m = S[i + 1]; return `<li><i style="--c:var(${c})"></i>${!m ? n + ' o più' : m[1] - n === 1 ? n : n + '–' + (m[1] - 1)}</li>`; }).join('');
+    $('vCells').setAttribute('aria-pressed', cells); $('vCom').setAttribute('aria-pressed', !cells);
+    FT.bars($('cYear'), H.ign, YL, {title:'Inneschi per anno'}); FT.bars($('cMonth'), H.month, ['G','F','M','A','M','G','L','A','S','O','N','D'], {title:'Inneschi per mese'});
+    FT.bars($('cWday'), H.wday, ['lun','mar','mer','gio','ven','sab','dom'], {title:'Inneschi per giorno della settimana'});
+    if (sel >= 0) FT.bars($('cCom'), C[sel][3], YL, {title:'Rilevazioni per anno a ' + C[sel][0]});
   }
-  map.on('click', 'com-hit', e => show(e.features[0].id));
-  map.on('mouseenter', 'com-hit', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave', 'com-hit', () => map.getCanvas().style.cursor = '');
-  $('top').onclick = e => { const li = e.target.closest('li'); if (li) show(+li.dataset.i); };
-  $('close').onclick = () => { $('card').style.display = 'none'; if (sel >= 0) map.setFeatureState({source:'com', id:sel}, {sel:false}); sel = -1; };
-  addEventListener('resize', () => { drawAll(); if (sel >= 0) bars($('cCom'), C[sel][3], yl); });
-  drawAll();
-  const q = new URLSearchParams(location.search).get('c'); if (q !== null && C[+q]) show(+q);
-});
 
-// pulsanti: niente codice dentro l'HTML, così la regola di sicurezza (CSP) può vietare ogni script estraneo
-const ACT = {print: () => print()};
-document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return;
-  const [f, ...a] = b.dataset.do.split(','); ACT[f]?.(...a.map(x => /^-?\d+$/.test(x) ? +x : x)); });
+  function show(i, zoom) {
+    sel = i; FT.mem.set(i < 0 ? null : C[i][0] + '|' + C[i][1]); $('q').value = i < 0 ? '' : C[i][0]; $('card').hidden = i < 0;
+    if (i < 0) { $('ans').textContent = `Dal ${Y0} in Sicilia sono partiti circa ${nf(Math.round(tot / 100) * 100)} fuochi`; $('lead').textContent = `Sono gli inneschi stimati dai satelliti. ${nf(rec)} aree di circa 1 km² sono bruciate in almeno cinque anni diversi.`; }
+    else {
+      const c = C[i], yrs = c[3].filter(v => v).length, last = c[3].map(v => v > 0).lastIndexOf(true), pos = rank.indexOf(i) + 1;
+      $('ans').textContent = c[4] ? `${c[0]}: ${nf(c[4])} ${c[4] === 1 ? 'fuoco partito' : 'fuochi partiti'} dal ${Y0}` : `${c[0]}: nessun fuoco visto dal ${Y0}`;
+      $('lead').textContent = c[4] ? `È ${[1, 8, 11].includes(pos) ? "all'" + pos : 'al ' + pos}º posto su ${C.length} comuni per inneschi stimati dai satelliti.` : 'I satelliti non hanno rilevato inneschi. Incendi piccoli o brevi possono sfuggire.';
+      $('cName').textContent = c[0]; $('cSub').textContent = c[1] + (c[2] ? ` · ${nf(c[2])} residenti` : '');
+      $('kIgn').textContent = nf(c[4]); $('kYrs').textContent = `${yrs} su ${H.years.length}`; $('kLast').textContent = last >= 0 ? H.years[last] : 'nessuno';
+    }
+    if (!small.matches) $('data').scrollTop = 0;
+    if (zoom) { if (i < 0) home(calm()); else { still = false; const g = G.features[i].geometry, p = g.coordinates.flat(g.type === 'Polygon' ? 1 : 2), x = p.map(q => q[0]), y = p.map(q => q[1]);
+      map.fitBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], {padding:FT.pad(small.matches ? 50 : 70), maxZoom:10, ...calm()}); } }
+    draw();
+  }
+  FT.combo($('q'), $('ql'), C, () => sel, i => show(i, true));
+  map.on('click', 'veil', e => show(e.features[0].id, false));
+  map.on('mouseenter', 'veil', () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', 'veil', () => map.getCanvas().style.cursor = '');
+  $('vCells').onclick = () => { cells = true; draw(); }; $('vCom').onclick = () => { cells = false; draw(); };
+  $('top').onclick = e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.i, true); if (small.matches) $('mapw').scrollIntoView(); } };
+  $('close').onclick = () => { show(-1, true); $('q').focus({preventScroll:small.matches}); }; $('print').onclick = () => print();
+  addEventListener('ft-tema', draw); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw(); } });
+  document.fonts.ready.then(draw);
+  // comune dal link (?c=numero) oppure l'ultimo scelto
+  const q = new URLSearchParams(location.search).get('c'), old = FT.mem.get(), i = /^\d+$/.test(q || '') && C[+q] ? +q : C.findIndex(c => c[0] + '|' + c[1] === old);
+  show(i, false);
+}).catch(e => { console.error(e); $('ans').textContent = 'Non riesco a caricare lo storico'; $('lead').textContent = 'Controlla la connessione e ricarica la pagina. Se il problema continua, riprova tra qualche minuto.'; });

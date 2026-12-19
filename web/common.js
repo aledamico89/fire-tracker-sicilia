@@ -1,5 +1,11 @@
 // Elementi condivisi: menu delle sezioni, crediti, mappa di base (Sentinel-2 di EOX, uso non commerciale), rilievo ombreggiato, cielo, edifici 3D
 (() => {
+  // tema: scelta salvata solo in questo browser, altrimenti quello del dispositivo
+  const R = document.documentElement, mqL = matchMedia('(prefers-color-scheme: light)'), saved = () => { try { return localStorage.getItem('ft-tema'); } catch { return null; } };
+  const paint = () => { const t = saved() || (mqL.matches ? 'light' : 'dark'); R.dataset.theme = t; document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'light' ? '#ffffff' : '#141518');
+    const b = document.querySelector('#theme'); if (b) { const l = t === 'light' ? 'Tema chiaro attivo, passa a quello scuro' : 'Tema scuro attivo, passa a quello chiaro'; b.setAttribute('aria-label', l); b.title = l;   // l'icona mostra il tema attivo
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t === 'light' ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>' : '<path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/>'}</svg>`; } dispatchEvent(new Event('ft-tema')); };
+  paint(); mqL.addEventListener('change', paint);
   const P = [['./', 'Evento 2023'], ['storico.html', 'Storico'], ['rischio.html', 'Rischio'], ['catasto.html', "Dopo l'incendio"]];
   const here = location.pathname.split('/').pop() || 'index.html';
   // Statistiche anonime (GoatCounter, senza cookie). Non si conta chi si è escluso o ha attivo "non tracciarmi" nel browser.
@@ -18,30 +24,13 @@
         st.textContent = dnt ? 'Il tuo browser chiede di non essere tracciato: le tue visite non vengono contate.' : off ? 'Le visite da questo browser non vengono contate.' : 'Le visite da questo browser vengono contate in forma anonima.'; };
       opt.onclick = () => { skip(!skip()); show(); }; show();
     }
-    const nav = document.createElement('nav'); nav.className = 'ft-nav'; nav.setAttribute('aria-label', 'Sezioni');
+    const nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Sezioni');
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
     foot.innerHTML = `© 2026 <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=footer" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design<br>` +
       `Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti<br><a href="note.html">Privacy e note legali</a>`;
-    document.body.append(nav); setTimeout(() => document.body.classList.add('ft-ready'), 1500);
-    // telefono: il pannello dati diventa una scheda dal basso (nella pagina evento è l'analisi; il pannello livelli resta in alto)
-    const ana = document.querySelector('#ana'), side = document.querySelector('#side'), sheet = ana || side, card = document.querySelector('#card'), bar = document.querySelector('#bar');
-    (sheet || document.querySelector('main') || document.body).append(foot);
-    // fonte delle immagini sempre visibile: resta sopra la barra del tempo e, sul telefono, sopra la scheda
-    const lift = () => { const m = matchMedia('(max-width:700px)').matches, t = [bar, m && sheet].filter(e => e && e.offsetHeight).map(e => e.getBoundingClientRect().top);
-      document.documentElement.style.setProperty('--ft-b', (t.length ? Math.max(0, Math.min(innerHeight * .8, innerHeight - Math.min(...t))) : 0) + 'px');
-      document.documentElement.style.setProperty('--ft-r', (!m && card && card.offsetWidth ? Math.max(0, innerWidth - card.getBoundingClientRect().left) : 0) + 'px'); };
-    [bar, sheet, card].forEach(e => { if (e) { new ResizeObserver(lift).observe(e); e.addEventListener('transitionend', lift); } }); addEventListener('resize', lift); lift();
-    if (ana && side) side.classList.add('ft-sheet-top');
-    const fit = () => document.body.style.setProperty('--ft-bottom', bar && matchMedia('(max-width:700px)').matches ? Math.round(innerHeight - bar.getBoundingClientRect().top + 6) + 'px' : '0px');
-    fit(); addEventListener('resize', fit);
-    if (sheet) { sheet.classList.add('ft-sheet'); if (ana) sheet.style.setProperty('--ft-peek', '120px');
-      const h = document.createElement('button'); h.className = 'ft-handle'; h.setAttribute('aria-label', 'Apri o chiudi il pannello dati');
-      sheet.prepend(h); FT.drag(h, sheet, open => sheet.classList.toggle('open', open)); }
-    if (card) { const x = document.createElement('button'); x.className = 'ft-close'; x.textContent = '× Torna alla mappa';
-      const close = () => { typeof window.hide == 'function' ? window.hide() : card.style.display = 'none'; }; x.onclick = close; card.prepend(x);
-      const ch = document.createElement('div'); ch.className = 'ft-handle'; card.prepend(ch); FT.drag(ch, card, open => open || close(), true);
-      new MutationObserver(() => { if (card.style.display == 'block') sheet?.classList.remove('open'); }).observe(card, {attributes:true, attributeFilter:['style']}); }
+    nav.className = 'nav'; document.querySelector('#nav').append(nav); document.querySelector('#data').append(foot); nav.querySelector('[aria-current]')?.scrollIntoView?.({block:'nearest', inline:'center'});
+    document.querySelector('#theme').onclick = () => { try { localStorage.setItem('ft-tema', R.dataset.theme === 'light' ? 'dark' : 'light'); } catch { /* senza memoria vale solo il dispositivo */ } paint(); }; paint();
   });
 })();
 
@@ -58,39 +47,59 @@ if (window.maplibregl) maplibregl.addProtocol('flatsea', async (p, ac) => {
 var FT_DEM = 'flatsea://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
 window.FT = {
-  // trascinamento verticale di una scheda: segue il dito, al rilascio decide aperta/chiusa; un tocco alterna
-  drag(h, el, done, dismissOnly = false) {
-    let y0 = null, h0 = 0, moved = false;
-    h.addEventListener('pointerdown', e => { y0 = e.clientY; h0 = el.getBoundingClientRect().height; moved = false; h.setPointerCapture(e.pointerId); });
-    h.addEventListener('pointermove', e => { if (y0 == null) return; const d = e.clientY - y0; if (Math.abs(d) > 6) moved = true;
-      if (moved) { el.style.transition = 'none'; el.style.setProperty('max-height', Math.max(60, Math.min(innerHeight * .85, h0 - d)) + 'px', 'important'); } });
-    const up = e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; el.style.removeProperty('max-height'); el.style.transition = '';
-      if (!moved) { if (!dismissOnly) done(!el.classList.contains('open')); return; }
-      done(dismissOnly ? d < 80 : (h0 - d) > innerHeight * .35); };
-    h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  small: matchMedia('(max-width:1023px)'),
+  css: v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(),
+  esc: s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
+  // comune scelto: resta solo in questo browser
+  mem: {get() { try { return localStorage.getItem('ft-comune'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('ft-comune', v) : localStorage.removeItem('ft-comune'); } catch { /* navigazione privata */ } }},
+  // mappa con comandi in italiano; sul telefono si muove con due dita, così la pagina scorre
+  map(o, compass = false) {
+    const m = new maplibregl.Map({container:'map', attributionControl:false, cooperativeGestures:FT.small.matches,
+      locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa', 'CooperativeGesturesHandler.WindowsHelpText':'Tieni premuto Ctrl e scorri per ingrandire', 'CooperativeGesturesHandler.MacHelpText':'Tieni premuto ⌘ e scorri per ingrandire',
+        'NavigationControl.ZoomIn':'Ingrandisci', 'NavigationControl.ZoomOut':'Riduci', 'NavigationControl.ResetBearing':'Torna a nord', 'Map.Title':'Mappa', 'Popup.Close':'Chiudi'}, ...o});
+    m.addControl(new maplibregl.NavigationControl({showCompass:compass, visualizePitch:compass}), 'bottom-left');
+    FT.small.addEventListener('change', e => m.cooperativeGestures[e.matches ? 'enable' : 'disable']());
+    return m;
   },
-  sat: {type:'raster', tileSize:256, maxzoom:14, tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'],
-    attribution:'<a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024) · <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=mappa" target="_blank">Alessio D\'Amico</a>'},
-  // ricerca comune: campo con suggerimenti sotto il titolo del pannello; pick(i) apre la scheda
-  search(map, names, G, pick) {
-    const box = document.createElement('div'); box.className = 'ft-search';
-    box.innerHTML = '<input list="ft-com" placeholder="Cerca un comune…" aria-label="Cerca un comune"><datalist id="ft-com"></datalist>';
-    box.querySelector('datalist').innerHTML = names.map(n => `<option value="${String(n).replace(/[&<>"]/g, '')}">`).join('');
-    document.querySelector('#side h1').after(box);
-    const inp = box.querySelector('input'), norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-    const go = () => { const q = norm(inp.value); if (!q) return; let i = names.findIndex(n => norm(n) == q); if (i < 0) i = names.findIndex(n => norm(n).startsWith(q)); if (i < 0) return;
-      inp.value = names[i]; inp.blur(); pick(i);
-      const c = G.features[i].geometry.coordinates.flat(G.features[i].geometry.type == 'Polygon' ? 1 : 2);
-      map.fitBounds([[Math.min(...c.map(p => p[0])), Math.min(...c.map(p => p[1]))], [Math.max(...c.map(p => p[0])), Math.max(...c.map(p => p[1]))]], {padding:{left:380, right:380, top:80, bottom:80}, maxZoom:11.5}); };
-    inp.addEventListener('change', go); inp.addEventListener('keydown', e => e.key == 'Enter' && go());
+  // margini per inquadrare un luogo nello spazio libero tra i pannelli (computer) o con un bordo uguale (telefono)
+  pad(n) {
+    if (FT.small.matches) return n; const r = s => document.querySelector(s).getBoundingClientRect();
+    return {left:r('#intro').right + n, right:innerWidth - r('#data').left + n, top:r('#nav').bottom + n, bottom:innerHeight - r('.under').top + n};
   },
+  // sfondo dal satellite: stessa immagine nei due temi, scurita o schiarita
+  tone() { const L = document.documentElement.dataset.theme === 'light'; return {'raster-brightness-min':L ? .79 : 0, 'raster-brightness-max':L ? 1 : .55, 'raster-contrast':L ? .6 : -.15, 'raster-saturation':L ? -.25 : -.6}; },
+  // ricerca con suggerimenti: frecce, Invio, Esc e tocco. C = [[nome, provincia], …], sel() = scelto ora, pick(i) = scelta
+  combo(q, ql, C, sel, pick) {
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').trim(), key = C.map(c => norm(c[0])); let hits = [], cur = -1;
+    const shut = () => { ql.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); cur = -1; };
+    const mark = j => { cur = j; [...ql.children].forEach((li, x) => li.setAttribute('aria-selected', x === j)); const li = ql.children[j]; if (li?.id) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block:'nearest'}); } };
+    const list = () => { const s = norm(q.value); if (!s) return shut(); const a = [...key.keys()];
+      hits = [...a.filter(i => key[i].startsWith(s)), ...a.filter(i => !key[i].startsWith(s) && key[i].includes(s))].slice(0, 8);
+      ql.innerHTML = hits.map((i, j) => `<li role="option" id="qo${j}" aria-selected="false" data-i="${i}"><span>${FT.esc(C[i][0])}</span><span>${FT.esc(C[i][1])}</span></li>`).join('') || '<li class="none" role="option" aria-disabled="true">Nessun comune con questo nome</li>';
+      ql.hidden = false; q.setAttribute('aria-expanded', 'true'); if (hits.length) mark(0); };
+    const all = () => { shut(); if (sel() >= 0) pick(-1); else q.value = ''; };   // ricerca vuota = di nuovo tutta la Sicilia
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Cancella e mostra tutta la Sicilia'); q.after(x);
+    x.onpointerdown = e => e.preventDefault(); x.onclick = () => { all(); q.focus({preventScroll:true}); };
+    q.oninput = () => norm(q.value) ? list() : all(); q.onfocus = () => q.select();
+    q.onkeydown = e => { if (e.key === 'Escape') { shut(); return; } if (e.key === 'Enter') { e.preventDefault(); if (ql.hidden) list(); if (hits[cur] !== undefined) { const i = hits[cur]; shut(); pick(i); if (FT.small.matches) q.blur(); } return; }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); if (ql.hidden) list(); else if (hits.length) mark((cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length); } };
+    ql.onpointerdown = e => e.preventDefault(); ql.onclick = e => { const li = e.target.closest('[data-i]'); if (li) { shut(); pick(+li.dataset.i); q.blur(); } };
+    q.onblur = () => { shut(); q.value = sel() < 0 ? '' : C[sel()][0]; };
+  },
+  // grafico a barre nei colori del tema; le etichette si diradano da sole se non c'è spazio
+  bars(cv, v, lab, {hi = -1, f = null, title = ''} = {}) {
+    const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    cv.width = w * r; cv.height = h * r; const g = cv.getContext('2d'); g.scale(r, r); g.font = '13px "Rethink Sans",system-ui'; g.textAlign = 'center';
+    const mx = Math.max(...v, 1), bw = w / v.length, top = f ? 18 : 2, base = h - 19, wd = Math.max(...lab.map(l => g.measureText(l).width)) + 8, st = wd > bw ? Math.ceil((wd + 10) / bw) : 1, gap = bw > 24 ? 4 : 2;
+    v.forEach((y, i) => { const bh = y ? Math.max(2, (base - top) * y / mx) : 0; g.fillStyle = hi < 0 || i === hi ? FT.css('--acc') : FT.css('--bar'); g.beginPath(); g.roundRect(i * bw + gap / 2, base - bh, bw - gap, bh, [Math.min(3, bh), Math.min(3, bh), 0, 0]); g.fill();
+      const near = hi >= 0 && i !== hi && Math.abs(i - hi) * bw < wd;
+      if (lab[i] && (i === hi || (i % st === 0 && !near))) { g.fillStyle = FT.css(i === hi ? '--txt' : '--mut'); g.fillText(lab[i], Math.min(w - wd / 2 + 4, Math.max(wd / 2 - 4, i * bw + bw / 2)), h - 4); }
+      if (f && y) { g.fillStyle = FT.css('--txt'); g.fillText(f(y), i * bw + bw / 2, base - bh - 5); } });
+    const j = v.indexOf(mx); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${title}: massimo ${(f || String)(mx)}${lab[j] ? ' (' + lab[j] + ')' : ''}`);
+  },
+  sat: {type:'raster', tileSize:256, maxzoom:14, tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg']},
   // dem: nome di una sorgente raster-dem già presente nella pagina (evita di scaricare due volte il rilievo)
-  enhance(map, {dem = null, hill = true, buildings = true, flat = false} = {}) {
-    if (flat) { hill = buildings = false; map.touchZoomRotate.disableRotation();
-      if (matchMedia('(max-width:700px)').matches) map.once('styledata', () => map.jumpTo(map.cameraForBounds([[12.4, 36.6], [15.7, 38.35]], {padding:{top:60, bottom:190, left:6, right:6}}))); }
-    // telefono: lo zoom su un'area lascia spazio alla scheda in basso
-    const fb = map.fitBounds.bind(map), mq = matchMedia('(max-width:700px)');
-    map.fitBounds = (b, o = {}) => fb(b, mq.matches ? {...o, padding:{top:60, bottom:Math.round(innerHeight * .6), left:24, right:24}} : o);
+  enhance(map, {dem = null, hill = true, buildings = true} = {}) {
     const go = () => {
       const below = map.getStyle().layers[1]?.id;
       if (!dem) { dem = 'ft-dem'; map.addSource(dem, {type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:14, tiles:[FT_DEM]}); }
@@ -110,7 +119,7 @@ window.FT = {
           'fill-extrusion-height':['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base':['coalesce', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity':['interpolate', ['linear'], ['zoom'], 14, 0, 15, .8]}});
       }
-      if (!flat) try { map.setSky({'sky-color':'#0f1a2a', 'horizon-color':'#3b4859', 'fog-color':'#2a3340', 'sky-horizon-blend':.7, 'horizon-fog-blend':.6, 'fog-ground-blend':.5,
+      try { map.setSky({'sky-color':'#0f1a2a', 'horizon-color':'#3b4859', 'fog-color':'#2a3340', 'sky-horizon-blend':.7, 'horizon-fog-blend':.6, 'fog-ground-blend':.5,
         'atmosphere-blend':['interpolate', ['linear'], ['zoom'], 0, 1, 10, 0]}); } catch (_) {}
     };
     map.loaded() ? go() : map.once('load', go);

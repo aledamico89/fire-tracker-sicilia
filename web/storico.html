@@ -2,70 +2,52 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Storico Incendi Sicilia</title>
-<link href="vendor/maplibre-gl.css" rel="stylesheet">
-<script src="vendor/maplibre-gl.js"></script>
-<link rel="stylesheet" href="common.css">
-<script src="common.js"></script>
-<style>
-:root{--bg:#0e0f11;--panel:rgba(18,19,22,.9);--line:#2a2c31;--txt:#e9e6e1;--mut:#8d8a85;--fire:#ff6a00;--hot:#ffd166}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,sans-serif}
-#map{position:fixed;inset:0}
-.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto}
-#side{top:16px;left:16px;bottom:16px;width:320px}#card{top:16px;right:56px;width:320px;max-height:calc(100vh - 32px);display:none}
-h1{font-size:16px;margin:0 0 2px}h1 span{color:var(--fire)}nav{font-size:12px;margin-bottom:12px}nav a{color:var(--mut);text-decoration:none;margin-right:10px}nav a.on{color:var(--txt);border-bottom:2px solid var(--fire)}
-h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 0 6px;font-weight:600}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stat small{color:var(--mut);font-size:11px}
-canvas.ch{width:100%;height:70px;display:block}
-.note{color:var(--mut);font-size:11px;margin:4px 0 0}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:12px}.seg button{flex:1;background:none;border:0;color:var(--mut);padding:6px;cursor:pointer;font:inherit;font-size:12px}.seg button.on{background:#2a2c31;color:var(--txt)}
-#top{list-style:none;margin:0;padding:0}#top li{display:flex;justify-content:space-between;padding:3px 0;cursor:pointer}#top li:hover{color:var(--hot)}#top b,.kv b{font-variant-numeric:tabular-nums;color:var(--hot)}
-.legend{display:flex;gap:2px;align-items:center;font-size:11px;color:var(--mut);margin-top:8px}.legend i{width:22px;height:8px;border-radius:2px}
-#card h3{font-size:20px;margin:0}#card .sub{color:var(--mut);font-size:12px;margin-bottom:10px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div small{display:block;color:var(--mut);font-size:11px}.kv b{font-size:20px}
-.btns{display:flex;gap:8px;margin-top:12px}.btns button{flex:1;background:#2a2c31;color:var(--txt);border:0;border-radius:8px;padding:8px;cursor:pointer;font:inherit;font-size:12px}
-details{margin-top:12px;color:var(--mut);font-size:12px}summary{cursor:pointer;color:var(--txt)}a{color:var(--hot)}
-@media(max-width:640px){#side{bottom:auto;right:16px;width:auto;max-height:45vh}#card{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:50vh}}
-@media print{body{background:#fff;color:#000}#map,#side,.btns{display:none!important}#card{position:static;display:block!important;width:100%;max-height:none;border:0;background:#fff;color:#000;backdrop-filter:none}#card .sub,.kv div small,.note{color:#444}.kv b{color:#000}}
-</style>
+<meta name="description" content="Dove, quando e quanto spesso è partito il fuoco in Sicilia dal 2001, comune per comune.">
+<meta name="theme-color" content="#141518">
+<title>Storico degli incendi in Sicilia, comune per comune</title>
+<link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
+<link href="vendor/maplibre-gl.css?v=576b085f" rel="stylesheet">
+<link rel="stylesheet" href="atlante.css?v=7cb069ec">
+<script src="common.js?v=df25c4cd"></script>
+<script src="vendor/maplibre-gl.js?v=e877fe22" defer></script>
+<script src="storico.js?v=25bedc8e" defer></script>
+<style>@media print{#mapw,.top,#nav,.seg,.find,#all,.acts,.ft-foot{display:none!important}#app{display:block}:root,:root[data-theme]{--bg:#fff;--card:#fff;--txt:#000;--mut:#444}}</style>
 </head>
-<body>
-<div id="map"></div>
-<div id="side" class="panel">
-  <h1>Fire Tracker <span>Sicilia</span></h1>
-  <div class="stats">
-    <div class="stat"><b id="sDet">–</b><small>rilevazioni</small></div>
-    <div class="stat"><b id="sIgn">–</b><small>inneschi stimati</small></div>
-    <div class="stat"><b id="sRec">–</b><small>aree di ~1 km² bruciate in ≥5 anni</small></div>
-  </div>
-  <div class="seg"><button id="vCells" class="on">Dove brucia sempre</button><button id="vCom">Per comune</button></div>
-  <div class="legend" id="leg"></div>
-  <h2>Inneschi per anno</h2><canvas class="ch" id="cYear"></canvas>
-  <h2>Per mese</h2><canvas class="ch" id="cMonth"></canvas>
-  <h2>Per giorno della settimana</h2><canvas class="ch" id="cWday"></canvas>
-  <p class="note" id="wNote"></p>
-  <h2>Comuni con più inneschi</h2><ul id="top"></ul>
-  <details><summary>Metodo e limiti</summary>
+<body class="m">
+<div id="app">
+<header id="intro">
+  <div><div class="top"><a class="brand" href="./">Fire Tracker <span>Sicilia</span></a><button class="ico" id="theme" type="button"></button></div>
+  <div id="nav"></div></div>
+  <div class="blk" aria-live="polite"><h1 id="ans">Carico lo storico…</h1><p id="lead"></p></div>
+  <div class="seg" role="group" aria-label="Cosa mostra la mappa"><button id="vCells" type="button" aria-pressed="true">Dove brucia spesso</button><button id="vCom" type="button" aria-pressed="false">Per comune</button></div>
+  <div class="find" id="find"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Cerca il tuo comune" aria-label="Cerca il tuo comune"><ul id="ql" role="listbox" aria-label="Comuni" hidden></ul></div>
+</header>
+<main id="mapw"><div id="map" role="region" aria-label="Mappa degli incendi passati in Sicilia"></div>
+  <div class="under"><p id="keyT"></p><ul class="key" id="key"></ul>
+    <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
+<div id="data">
+  <section id="card" hidden aria-label="Il comune scelto"><div class="head"><h2 id="cName"></h2><span class="small mut" id="cSub"></span></div>
+    <dl class="kv"><div><dt>Inneschi stimati</dt><dd id="kIgn"></dd></div><div><dt>Anni con incendi</dt><dd id="kYrs"></dd></div><div><dt>Ultimo anno</dt><dd id="kLast"></dd></div></dl>
+    <div class="blk"><h3 class="small mut">Rilevazioni per anno</h3><canvas class="ch" id="cCom"></canvas></div>
+    <p class="small mut">Dati satellitari NASA FIRMS MODIS. Stima indicativa, da integrare con il catasto incendi comunale.</p>
+    <div class="acts"><a class="btn" href="rischio.html">Pericolo oggi</a><button class="btn" id="print" type="button">Stampa o PDF</button><button class="btn" id="close" type="button">Tutta la Sicilia</button></div></section>
+  <div id="all" style="display:contents">
+  <section class="blk"><h2>Tutta la Sicilia</h2>
+    <dl class="kv"><div><dt>Rilevazioni</dt><dd id="sDet"></dd></div><div><dt>Inneschi stimati</dt><dd id="sIgn"></dd></div><div><dt>Aree bruciate in 5 o più anni</dt><dd id="sRec"></dd></div></dl></section>
+  <section class="blk"><h2>Inneschi per anno</h2><canvas class="ch" id="cYear"></canvas></section>
+  <section class="blk"><h2>Per mese</h2><canvas class="ch" id="cMonth"></canvas></section>
+  <section class="blk"><h2>Per giorno della settimana</h2><canvas class="ch" id="cWday"></canvas><p id="wNote"></p></section>
+  <section class="blk"><h2>Comuni con più inneschi</h2><ol class="rank" id="top"></ol></section>
+  <div><details><summary>Metodo e limiti</summary>
     <p>Fonte: NASA FIRMS, sensore MODIS (pixel 1 km), unica serie omogenea dal 2001. Esclusi vulcano (Etna), fonti industriali fisse, mare e rilevazioni a bassa confidenza.</p>
     <p>Una rilevazione è un pixel caldo durante un passaggio del satellite (4 al giorno): misura quanto e dove brucia, non l'area bruciata in ettari. Incendi piccoli o brevi possono sfuggire.</p>
     <p>Innesco stimato: rilevazione senza altri focolai entro circa 2 km nei 3 giorni precedenti. È un'approssimazione: non distingue cause naturali, colpose o dolose, e include bruciature agricole.</p>
     <p>Confini comunali: openpolis/ISTAT (CC BY 4.0). Popolazione: © OpenStreetMap (ODbL).</p>
-  </details>
-</div>
-<div id="card" class="panel">
-  <h3 id="cName"></h3><div class="sub" id="cSub"></div>
-  <div class="kv">
-    <div><b id="kIgn"></b><small>inneschi stimati <span class="yrR">2001–2025</span></small></div>
-    <div><b id="kYrs"></b><small>anni con incendi su 25</small></div>
-    <div><b id="kLast"></b><small>ultimo anno con incendi</small></div>
-    <div><b id="kRank"></b><small>posizione in Sicilia (inneschi)</small></div>
+  </details></div>
   </div>
-  <h2>Rilevazioni per anno</h2><canvas class="ch" id="cCom"></canvas>
-  <p class="note">Dati satellitari NASA FIRMS MODIS. Stima indicativa, da integrare con il catasto incendi comunale.</p>
-  <div class="btns"><button data-do="print">Stampa / PDF</button><button id="close">Chiudi</button></div>
 </div>
-<script src="storico.js"></script>
+</div>
 </body>
 </html>

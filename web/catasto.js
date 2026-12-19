@@ -32,20 +32,20 @@ const bbox = g => { const c = coords(g); return [Math.min(...c.map(p => p[0])), 
 const areaHa = g => (g.type == 'Polygon' ? [g.coordinates] : g.coordinates).reduce((s, pol) => s + pol.reduce((t, r, i) => {
   const k = 111320 * Math.cos(r[0][1] * Math.PI / 180); let a = 0; for (let j = 0; j < r.length - 1; j++) a += r[j][0] * k * r[j + 1][1] * 111320 - r[j + 1][0] * k * r[j][1] * 111320; return t + (i ? -1 : 1) * Math.abs(a / 2); }, 0), 0) / 1e4;
 
-const map = new maplibregl.Map({container:'map', bounds:[[12.93, 37.77], [13.43, 38.11]], fitBoundsOptions:{padding: innerWidth <= 700 ? {top:80, bottom:190, left:8, right:8} : {left:420, right:40, top:60, bottom:40}}, style:{version:8, sources:{
-  sat: FT.sat},
-  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':.6, 'raster-saturation':-.5}}]}});
-map.addControl(new maplibregl.NavigationControl(), 'top-right');
+const {css, small} = FT, sky = () => document.documentElement.dataset.theme === 'light' ? .95 : .6;   // tema chiaro: foto più luminosa
+const map = FT.map({bounds:[[12.93, 37.77], [13.43, 38.11]], fitBoundsOptions:{padding:20}, style:{version:8, sources:{sat:FT.sat},
+  layers:[{id:'sat', type:'raster', source:'sat', paint:{'raster-contrast':-.15, 'raster-brightness-max':sky(), 'raster-saturation':-.5}}]}}, true);
 FT.enhance(map);
-new ResizeObserver(() => map.resize()).observe($('map'));
-let NAT = true, D, I = {}, A = [], S = [], sel = null;
+let still = true; map.on('movestart', e => { if (e.originalEvent) still = false; });
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? {duration:0} : {};
+const home = o => { still = true; const b = bbox(D.confine); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding:FT.pad(small.matches ? 14 : 24), ...o}); };
+const ro = new ResizeObserver(() => { map.resize(); if (still && D) home({duration:0}); }); ro.observe($('map')); ro.observe(document.querySelector('.under'));
+let charts = () => {}, HEAD = '', NAT = true, D, I = {}, A = [], S = [], sel = null;
 const FATTI = {mezzi_aerei:'mezzi aerei', evacuati:'evacuati', case:'edifici danneggiati', edifici:'edifici danneggiati', feriti:'feriti', vittime:'vittime', squadre:'squadre a terra', strade:'strade chiuse', ettari:'ettari dichiarati', cause:'cause'};
 const chips = f => Object.entries(f || {}).filter(([, v]) => v).map(([k, v]) => `<span>${FATTI[k] || k.replace(/_/g, ' ')}: ${v}</span>`).join('');
-const art = a => `<li><b>${dt(a.data)} · ${a.testata}</b> — ${a.sintesi} <a href="${a.url}" target="_blank" rel="noopener noreferrer" title="${a.titolo}">[${a.n}]</a>${a.match == 'probabile' ? ' <span class="sub">(corrispondenza probabile)</span>' : ''}<div class="chips">${chips(a.fatti)}</div></li>`;
+const art = a => `<li><b>${dt(a.data)} · ${a.testata}</b> — ${a.sintesi} <a href="${a.url}" target="_blank" rel="noopener noreferrer" title="${a.titolo}">[${a.n}]</a>${a.match == 'probabile' ? ' <span class="small mut">(corrispondenza probabile)</span>' : ''}<div class="chips">${chips(a.fatti)}</div></li>`;
 const bib = L => `<ol class="bib">${L.map(a => `<li value="${a.n}">${a.testata}, «${a.titolo}», ${dt(a.data)}. <a href="${a.url}" target="_blank" rel="noopener noreferrer">link</a></li>`).join('')}</ol>`;
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x == b));
-  ['tD', 'tA', 'tM'].forEach(t => $(t).hidden = t != b.dataset.t); });
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$('tabs').children].forEach(x => x.setAttribute('aria-pressed', x == b)); ['tD', 'tA', 'tM'].forEach(t => $(t).hidden = t != b.dataset.t); if (b.dataset.t == 'tD') charts(); };
 
 // ---------- stima per area ----------
 function est(p, im) {
@@ -81,16 +81,16 @@ Promise.all([fetch(`data/catasto_${C}_${Y}.json`).then(r => r.json()), fetch(`da
   D.features.forEach(f => { const s = f.properties.E.score; f.properties.prio = s >= tA && s > 5 ? 'alta' : s >= tM && s > 2 ? 'media' : 'bassa'; });
   A = D.features.map(f => f.properties);
   document.title = `Dopo l'Incendio — ${d.comune} ${d.anno}`;
-  $('head').innerHTML = `<select id="selC" class="selC" aria-label="Comune e anno"><option>${d.comune} · ${d.anno}</option></select> — cosa ha bruciato, che danni ha fatto, cosa fare ora`;
+  $('selC').innerHTML = `<option>${d.comune} · ${d.anno}</option>`;
   fetch('data/catasti.json').then(r => r.json()).then(L => {
     $('selC').innerHTML = L.flatMap(x => Object.entries(x.anni).map(([y, ha]) => `<option value="${x.c}|${y}"${x.c == C && y == Y ? ' selected' : ''}>${x.nome} · ${y}</option>`)).join('');
     $('selC').onchange = e => { const [c, y] = e.target.value.split('|'); location.search = `?c=${c}&y=${y}`; }; }).catch(() => {});
   dashboard(h);
-  if (S.length) { $('pressBox').hidden = false; $('press').innerHTML = S.map(art).join('') + `<li style="border:0"><span class="sub">Fonti</span>${bib(S)}</li>`; }
+  if (S.length) { $('pressBox').hidden = false; $('press').innerHTML = S.map(art).join('') + `<li style="border:0"><span class="small mut">Fonti</span>${bib(S)}</li>`; }
   $('mTh').textContent = d.metodo.soglia_dnbr; $('mD').textContent = d.metodo.dist_focolaio_m; $('mA').textContent = fmt(d.metodo.area_min_ha, 1);
   const V = d.validazione; $('mEf').innerHTML = V ? `EFFIS, il servizio europeo Copernicus per gli incendi, pubblica i perimetri delle aree bruciate (linea tratteggiata azzurra). Nel comune EFFIS conta <b>${fmt(V.ha_effis)} ha</b>; la nostra bozza ne copre il <b>${Math.round(V.effis_coperto * 100)}%</b>. Su boschi e pascoli coincidiamo al <b>${Math.round(V.accordo_boschi * 100)}%</b>, sui coltivi la quota è <b>${Math.round(V.accordo_coltivi * 100)}%</b>: lì il segnale è quasi sempre mietitura, stoppie o aratura. Per questo un'area su coltivi resta "da verificare", esclusa dai totali, finché EFFIS non ne conferma almeno il ${Math.round(V.soglia * 100)}%. Boschi e pascoli restano nei totali anche senza riscontro EFFIS. Sugli incendi piccoli EFFIS è meno completo: lì un mancato riscontro pesa meno.${V.nota ? ' <b>' + V.nota + '</b>' : ''}` : 'Confronto non disponibile.';
-  $('pTab').innerHTML = Object.entries(PAR).map(([k, p]) => `<tr><td>${p.u}<br><span style="color:var(--mut)">${p.f}</span></td><td>${p.v ? (Array.isArray(p.v) ? p.v.map(x => fmt(x)).join('–') : fmt(p.v, 1)) : 'per classe'}<br><span class="tag ${p.a == 'alta' ? 'pB' : p.a == 'media' ? 'pM' : 'pA'}">${p.a}</span></td></tr>`).join('');
-  $('onlyV').onchange = $('onlyP').onchange = list; list(); printable();
+  $('pTab').innerHTML = '<tbody>' + Object.entries(PAR).map(([k, p]) => `<tr><th scope="row">${p.u}<br><span class="mut">${p.f}</span></th><td>${p.v ? (Array.isArray(p.v) ? p.v.map(x => fmt(x)).join('–') : fmt(p.v, 1)) : 'per classe'}<br><span class="mut">affidabilità ${p.a}</span></td></tr>`).join('') + '</tbody>';
+  $('onlyV').onchange = $('onlyP').onchange = list; list(); printable(); home({duration:0});
   const layers = () => {
   map.addSource('conf', {type:'geojson', data:{type:'Feature', geometry:d.confine}});
   map.addSource('a', {type:'geojson', data:d, promoteId:'id'});
@@ -101,15 +101,13 @@ Promise.all([fetch(`data/catasto_${C}_${Y}.json`).then(r => r.json()), fetch(`da
     map.addLayer({id:'ef', type:'line', source:'ef', paint:{'line-color':'#7ee0ff', 'line-width':1.6, 'line-dasharray':[2, 1.5]}});
     $('efW').hidden = false; $('onlyE').onchange = () => map.setLayoutProperty('ef', 'visibility', $('onlyE').checked ? 'visible' : 'none'); });
   map.addLayer({id:'al', type:'line', source:'a', paint:{'line-color':['case', ['boolean', ['feature-state', 'sel'], false], '#00e5ff', ['get', 'vincolo'], '#fff', 'rgba(255,255,255,.35)'], 'line-width':['case', ['boolean', ['feature-state', 'sel'], false], 3, ['get', 'vincolo'], 1.4, .6]}});
-  const b = bbox(d.confine), mob = matchMedia('(max-width:700px)').matches;
-  map.jumpTo(map.cameraForBounds([[b[0], b[1]], [b[2], b[3]]], {padding: mob ? {top:80, bottom:190, left:8, right:8} : {left:420, right:40, top:60, bottom:40}}));
   map.on('click', 'af', e => show(e.features[0].properties.id, false));
   map.on('mouseenter', 'af', () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', 'af', () => map.getCanvas().style.cursor = '');
-  $('leg').innerHTML = GR.map(g => `<span><i style="background:${g[1]}"></i>${g[0]}</span>`).join('') + '<span><i style="border:2px solid #fff"></i>con vincolo</span>';
   list();
   const s = +Q.get('a'); if (s) show(s, true);
   }; map.loaded() ? layers() : map.on('load', layers);
-});
+}).catch(e => { console.error(e); $('ans').textContent = 'Non riesco a caricare questa scheda'; $('lead').textContent = 'Controlla la connessione e ricarica la pagina, oppure scegli un altro comune.'; });
+$('key').innerHTML = GR.map(g => `<li><i style="--c:${g[1]}"></i>${g[0]}</li>`).join('') + '<li><i style="--c:transparent;box-shadow:0 0 0 2px var(--txt)"></i>con vincolo</li>';
 
 // ---------- panoramica ----------
 function dashboard(h) {
@@ -121,7 +119,9 @@ function dashboard(h) {
   const rank = det.length ? det.filter(v => v > det[yi]).length + 1 : 0;
   const haX = A.reduce((s, p) => s + (p.affidabilita == 'alta' ? 0 : p.ha), 0), V = D.validazione;
   const big = [...B].sort((a, b) => b.ha - a.ha)[0];
-  $('lead').innerHTML = `Nel ${D.anno} il fuoco ha percorso <b>${fmt(ha)} ettari</b> (stima) ${/^A/.test(D.comune) ? 'ad' : 'a'} ${D.comune}, il <b>${fmt(ha / comHa * 100, 0)}% del territorio comunale</b>${rank == 1 ? ', <b>l\'anno peggiore dal 2001</b>' : ''}. ` +
+  HEAD = `Nel ${D.anno} ${/^A/.test(D.comune) ? 'ad' : 'a'} ${D.comune} sono bruciati circa ${fmt(ha)} ettari`; $('ans').innerHTML = HEAD;
+  const pct = ha / comHa * 100;
+  $('lead').innerHTML = `È il <b>${fmt(pct, pct < 1 ? 1 : 0)}% del territorio comunale</b>${rank == 1 ? ', <b>l\'anno peggiore dal 2001</b>' : ''}. ` +
     (haX ? `Altri ${fmt(haX)} ha su coltivi non sono confermati da EFFIS: spesso sono mietitura, stoppie o arature. Vanno verificati e sono esclusi dai totali. ` : '') +
     `L'incendio più esteso è iniziato il ${dTxt(big.dal)} (${fmt(big.ha)} ha). <b>${fmt(haV)} ettari</b> sono boschi e pascoli: lì scattano i vincoli di legge. ` +
     (Object.keys(I).length ? `${fmt(nb)} edifici si trovano dentro o a meno di 200 m dalle aree bruciate e ${fmt(urg)} ettari di versanti ripidi sono ora esposti a erosione e frane.` : '');
@@ -130,7 +130,7 @@ function dashboard(h) {
     [`${fmt(co2[0] / 1e3, 0)}–${fmt(co2[1] / 1e3, 0)} mila t`, 'CO₂ emessa', `come ${fmt(co2[0] / PAR.auto.v / 1e3, 0)}–${fmt(co2[1] / PAR.auto.v / 1e3, 0)} mila auto in un anno`],
     [eur(danno), 'danno a boschi e macchia', 'ordine di grandezza'], [eur(costo), 'costo interventi proposti', 'stabilizzazione, ripristino, prevenzione'],
     [fmt(skm, 0) + ' km', 'di strade entro 100 m', NAT ? `${n2k.size} siti Natura 2000 toccati` : 'aree protette: dato non ancora disponibile']]
-    .map(k => `<div><b>${k[0]}</b><small>${k[1]}</small><small>${k[2]}</small></div>`).join('');
+    .map(k => `<div><b>${k[0]}</b><span>${k[1]}</span><span class="mut">${k[2]}</span></div>`).join('');
   const pc = sum(p => p.n_particelle || 0);
   $('todo').innerHTML = [
     [`Approvare il catasto ${D.anno} delle aree percorse dal fuoco`, `${A.filter(p => p.vincolo).length} aree con vincolo, ${A.some(p => p.n_particelle != null) ? fmt(pc) + ' particelle individuate' : 'particelle da estrarre'}. Pubblicazione all'albo e osservazioni per 30 giorni.`],
@@ -142,25 +142,17 @@ function dashboard(h) {
     .map(t => `<li>${t[0]}<small>${t[1]}</small></li>`).join('');
   $('plan').innerHTML = [...B].sort((a, b) => b.E.score - a.E.score).slice(0, 6).map(p => {
     const m = p.E.iv.filter(x => x.k != 'adm')[0] || p.E.iv[0];
-    return `<li data-i="${p.id}">Area ${p.id} · ${fmt(p.ha)} ha · ${dTxt(p.dal)}<small>${m ? m.t + ' — ' + m.q : ''}${p.E.costo[1] ? ' · ' + eur(p.E.costo) : ''}</small></li>`; }).join('');
-  $('plan').querySelectorAll('li').forEach(li => li.onclick = () => show(+li.dataset.i, true));
+    return `<li><button type="button" data-i="${p.id}">Area ${p.id} · ${fmt(p.ha)} ha · ${dTxt(p.dal)}<small>${m ? m.t + ' — ' + m.q : ''}${p.E.costo[1] ? ' · ' + eur(p.E.costo) : ''}</small></button></li>`; }).join('');
   const mon = Array(12).fill(0); B.forEach(p => mon[+p.dal.slice(5, 7) - 1] += p.ha);
-  bars($('chM'), mon.slice(4, 11), MESI.slice(4, 11), -1, v => fmt(v));
   const lcT = {}; B.forEach(p => Object.entries(p.lc).forEach(([k, v]) => lcT[k] = (lcT[k] || 0) + v * p.ha));
   const lcE = Object.entries(lcT).sort((a, b) => b[1] - a[1]);
   $('lcBar').innerHTML = lcE.map(([k, v]) => `<i style="width:${v / ha * 100}%;background:${(LC[k] || ['', '#666'])[1]}"></i>`).join('');
-  $('lcLeg').innerHTML = lcE.map(([k, v]) => `<span><i style="background:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${fmt(v)} ha</span>`).join('');
-  if (det.length) { bars($('chY'), det, h.years.map(String), yi, v => v);
-    $('yrR').textContent = h.years[0] + '–' + h.years.at(-1);
+  $('lcLeg').innerHTML = lcE.map(([k, v]) => `<li><i style="--c:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${fmt(v)} ha</li>`).join('');
+  charts = () => { FT.bars($('chM'), mon.slice(4, 11), MESI.slice(4, 11), {f:v => fmt(v), title:'Ettari bruciati per mese'}); if (det.length) FT.bars($('chY'), det, h.years.map(String), {hi:yi, title:'Rilevamenti per anno'}); };
+  document.fonts.ready.then(charts);
+  if (det.length) {
+    $('yrR').textContent = 'dal ' + h.years[0] + ' al ' + h.years.at(-1);
     $('yNote').textContent = `${D.anno}: ${det[yi]} rilevamenti MODIS (l'unico satellite con dati dal 2001: conta meno focolai di quelli usati per la mappa), media ${fmt(det.reduce((a, b) => a + b) / det.length, 0)} l'anno.${rank == 1 ? ' Massimo della serie.' : ` ${rank}° anno peggiore.`}`; }
-}
-function bars(cv, v, lab, hi, f) {
-  const r = devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute('height'); cv.width = W * r; cv.height = H * r; cv.style.height = H + 'px';
-  const x = cv.getContext('2d'); x.scale(r, r); const mx = Math.max(...v), bw = W / v.length;
-  x.font = '10px system-ui'; x.textAlign = 'center';
-  v.forEach((y, i) => { const bh = (H - 26) * y / mx; x.fillStyle = hi < 0 || i == hi ? '#ff6a00' : '#4a4c52'; x.fillRect(i * bw + 1, H - 14 - bh, bw - 2, bh);
-    x.fillStyle = '#8d8a85'; if (v.length < 13 || i % 4 == 0 || i == hi) x.fillText(lab[i].length > 4 ? lab[i].slice(2) : lab[i], i * bw + bw / 2, H - 2);
-    if (v.length < 13 && y) { x.fillStyle = '#e9e6e1'; x.fillText(f(y), i * bw + bw / 2, H - 17 - bh); } });
 }
 
 // ---------- elenco ----------
@@ -169,8 +161,8 @@ function list() {
   const flt = ['all', ...(oV ? [['get', 'vincolo']] : []), ...(oP ? [['in', ['get', 'id'], ['literal', A.filter(p => p.prio == 'alta').map(p => p.id)]]] : [])];
   if (map.getLayer('af')) { map.setFilter('af', flt); map.setFilter('al', flt); }
   $('list').innerHTML = A.filter(p => (!oV || p.vincolo) && (!oP || p.prio == 'alta')).map(p =>
-    `<li data-i="${p.id}"><span class="n">${p.id}</span><span>${fmt(p.ha, 1)} ha · ${dt(p.dal)} · ${p.vincolo ? 'bosco/pascolo' : 'coltivi'}${p.affidabilita == 'alta' ? '' : ' <span style="color:var(--hot)" title="da verificare">?</span>'}</span><span class="tag ${p.prio == 'alta' ? 'pA' : p.prio == 'media' ? 'pM' : 'pB'}">${p.prio}</span></li>`).join('');
-  $('list').querySelectorAll('li').forEach(li => li.onclick = () => show(+li.dataset.i, true));
+    `<li><button type="button" data-i="${p.id}"><span class="n">${p.id}</span><span>${fmt(p.ha, 1)} ha, ${dt(p.dal)}<br><span class="small mut">${p.vincolo ? 'bosco e pascolo' : 'coltivi'}${p.affidabilita == 'alta' ? '' : ', da verificare'}</span></span><span class="tag ${p.prio == 'alta' ? 'pA' : p.prio == 'media' ? 'pM' : 'pB'}">${p.prio}</span></button></li>`).join('') || '<li class="mut">Nessuna area con questi filtri.</li>';
+  $('nA').textContent = `Aree: ${$('list').querySelectorAll('button').length} su ${A.length}`;
 }
 
 // ---------- scheda area: resoconto ----------
@@ -180,14 +172,14 @@ function show(id, fly) {
   if (sel) fs(sel, false);
   sel = id; fs(id, true);
   const b = bbox(f.geometry);
-  if (fly) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding:{left:430, right:440, top:80, bottom:80}, maxZoom:15});
+  if (fly) { still = false; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding:FT.pad(small.matches ? 50 : 60), maxZoom:15, ...calm()}); }
   const lc = Object.entries(p.lc).sort((a, b) => b[1] - a[1]);
   const lcTxt = lc.filter(x => x[1] >= .1).map(([k, v]) => `${(LC[k] || ['altro'])[0].toLowerCase()} (${Math.round(v * 100)}%)`).join(', ');
   const n2k = im ? Object.values(im.natura2000) : [];
   const when = p.dal == p.al ? `il ${dTxt(p.dal)}` : `tra il ${dTxt(p.dal)} e il ${dTxt(p.al)}`;
   const story = [
     `<p>${when.charAt(0).toUpperCase() + when.slice(1)} ${p.dal.slice(0, 4)} il fuoco ha percorso <b>${fmt(p.ha, 1)} ettari</b>${im ? `, tra ${im.quota[0]} e ${im.quota[1]} m di quota` : ''}. Prima dell'incendio c'erano soprattutto ${lcTxt}. I satelliti hanno registrato ${p.focolai} punti di fuoco.</p>`,
-    `<p>Gravità <b>${p.gravita}</b>: ${GR_TXT[p.gravita]}.${p.affidabilita != 'alta' ? ' <span style="color:var(--hot)">Area su coltivi non confermata da EFFIS: il segnale può essere mietitura, stoppie o aratura, va verificato con le immagini.</span>' : ''}${p.effis != null ? ` EFFIS (Copernicus) ne conferma il ${Math.round(p.effis * 100)}%${p.ha < 30 && !p.effis ? ', ma sugli incendi piccoli è meno completo' : ''}.` : ''}</p>`,
+    `<p>Gravità <b>${p.gravita}</b>: ${GR_TXT[p.gravita]}.${p.affidabilita != 'alta' ? ' <span class="warn">Area su coltivi non confermata da EFFIS: il segnale può essere mietitura, stoppie o aratura, va verificato con le immagini.</span>' : ''}${p.effis != null ? ` EFFIS (Copernicus) ne conferma il ${Math.round(p.effis * 100)}%${p.ha < 30 && !p.effis ? ', ma sugli incendi piccoli è meno completo' : ''}.` : ''}</p>`,
     im ? `<p>${im.pend_ripida_pct > .2 ? `<b>Il ${Math.round(im.pend_ripida_pct * 100)}% dell'area ha pendenze oltre il 30%</b> (media ${fmt(im.pend_media)}%): senza vegetazione, le prime piogge possono portare via il suolo e causare colate di fango a valle.` : `Pendenze moderate (media ${fmt(im.pend_media)}%): rischio di erosione contenuto.`}
       ${E.nb ? ` <b>${im.edifici_dentro} edifici dentro l'area e ${im.edifici_200m} a meno di 200 m</b>: è la fascia di interfaccia tra vegetazione e abitato, la più pericolosa per le persone.` : ' Nessun edificio nelle vicinanze.'}
       ${im.strade_km > .2 ? ` Coinvolge ${fmt(im.strade_km, 1)} km di strade (${im.strade.filter(n => !/^strade /.test(n)).concat(im.strade.filter(n => /^strade /.test(n))).slice(0, 3).join(', ')}).` : ''}
@@ -199,34 +191,34 @@ function show(id, fly) {
     rk(im.strade_km > 1 ? 'hi' : im.strade_km > .2 ? 'me' : 'lo', 'Strade', `${fmt(im.strade_km, 1)} km`),
     rk(n2k.length ? 'hi' : 'lo', 'Natura', n2k.length ? 'area protetta' : (NAT ? 'fuori aree protette' : 'dato non disponibile'))].join('') : '';
   const pc = R ? p.particelle || [] : [], fogli = {}; pc.forEach(([, fg, pa]) => (fogli[fg] = fogli[fg] || []).push(pa));
-  $('cb').innerHTML = `<h3>Area ${p.id} <span class="tag ${p.prio == 'alta' ? 'pA' : p.prio == 'media' ? 'pM' : 'pB'}" style="vertical-align:middle">priorità ${p.prio}</span></h3>
-    <div class="sub">${p.dal == p.al ? dt(p.dal) : dt(p.dal) + ' – ' + dt(p.al)} · ${fmt(p.ha, 1)} ha · gravità ${p.gravita}</div>
-    <button class="big" data-do="viewer,${p.id}">Guarda prima e dopo (immagini satellitari)</button>
-    <div class="btns"><a href="https://www.google.com/maps/@?api=1&map_action=map&center=${((b[1] + b[3]) / 2).toFixed(5)}%2C${((b[0] + b[2]) / 2).toFixed(5)}&zoom=${Math.max(13, Math.min(18, Math.floor(Math.log2(360 * 3 / Math.max(b[2] - b[0], b[3] - b[1], .001)))))}&basemap=satellite" target="_blank" rel="noopener noreferrer">Foto dettagliata su Google Maps ↗</a></div>
-    <h2>Cosa è successo</h2><div class="story">${story}</div>
-    ${(() => { const L = S.filter(a => (a.aree || []).includes(p.id)); return L.length ? `<h2>Cosa hanno riportato i giornali</h2><ol class="src">${L.map(art).join('')}</ol>${bib(L)}` : ''; })()}
-    <h2>Rischi</h2><div class="risk">${risk || '<span class="sub">dati di impatto non disponibili</span>'}</div>
-    <h2>Interventi proposti</h2><table>${E.iv.map(x => `<tr><td>${x.t}<br><span class="sub">${x.q} · ${x.w}</span></td><td>${x.c ? (x.c[1] ? eur(x.c) : 'atto amministrativo') : 'da sopralluogo'}</td></tr>`).join('')}
-      <tr><td><b>Totale stimato</b></td><td><b>${E.costo[1] ? eur(E.costo) : '—'}</b></td></tr></table>
-    <h2>Stima dei danni</h2><table>
-      <tr><td>Danno a boschi e macchia<br><span class="sub">ordine di grandezza, vedi Metodo e fonti</span></td><td>${E.danno[1] ? eur(E.danno) : '—'}</td></tr>
+  $('card').innerHTML = `<div class="head"><h2>Area ${p.id}</h2><span class="tag ${p.prio == 'alta' ? 'pA' : p.prio == 'media' ? 'pM' : 'pB'}">priorità ${p.prio}</span></div>
+    <p class="small">${p.dal == p.al ? dt(p.dal) : dt(p.dal) + ' – ' + dt(p.al)} · ${fmt(p.ha, 1)} ha · gravità ${p.gravita}</p>
+    <div class="acts"><button class="btn main" type="button" style="flex:1 1 100%;background:var(--txt)" data-do="viewer,${p.id}">Guarda prima e dopo dal satellite</button><a class="btn" href="https://www.google.com/maps/@?api=1&map_action=map&center=${((b[1] + b[3]) / 2).toFixed(5)}%2C${((b[0] + b[2]) / 2).toFixed(5)}&zoom=${Math.max(13, Math.min(18, Math.floor(Math.log2(360 * 3 / Math.max(b[2] - b[0], b[3] - b[1], .001)))))}&basemap=satellite" target="_blank" rel="noopener noreferrer">Google Maps</a><button class="btn" type="button" data-do="hide">Tutte le aree</button></div>
+    <section><h3>Cosa è successo</h3>${story}</section>
+    ${(() => { const L = S.filter(a => (a.aree || []).includes(p.id)); return L.length ? `<section><h3>Cosa hanno riportato i giornali</h3><ol class="src2">${L.map(art).join('')}</ol>${bib(L)}</section>` : ''; })()}
+    <section><h3>Rischi</h3><div class="risk">${risk || '<p>Dati di impatto non disponibili.</p>'}</div></section>
+    <section><h3>Interventi proposti</h3><table>${E.iv.map(x => `<tr><td>${x.t}<br><span class="small mut">${x.q} · ${x.w}</span></td><td>${x.c ? (x.c[1] ? eur(x.c) : 'atto amministrativo') : 'da sopralluogo'}</td></tr>`).join('')}
+      <tr><td><b>Totale stimato</b></td><td><b>${E.costo[1] ? eur(E.costo) : 'nessun costo'}</b></td></tr></table></section>
+    <section><h3>Stima dei danni</h3><table>
+      <tr><td>Danno a boschi e macchia<br><span class="small mut">ordine di grandezza, vedi Metodo e fonti</span></td><td>${E.danno[1] ? eur(E.danno) : 'nessuno'}</td></tr>
       <tr><td>Biomassa bruciata</td><td>${fmt(E.co2[0] / PAR.co2.v)}–${fmt(E.co2[1] / PAR.co2.v)} t</td></tr>
-      <tr><td>Coltivi bruciati<br><span class="sub">da quantificare con le denunce degli agricoltori</span></td><td>${fmt((p.lc[40] || 0) * p.ha, 1)} ha</td></tr></table>
-    <h2>Vincoli di legge</h2>${p.vincolo ? `<table><tr><td>Destinazione d'uso immutabile</td><td>fino al ${plus(p.dal, 15)}</td></tr><tr><td>Divieto di costruire, pascolo e caccia</td><td>fino al ${plus(p.dal, 10)}</td></tr><tr><td>Niente rimboschimenti pubblici non autorizzati</td><td>fino al ${plus(p.dal, 5)}</td></tr></table>`
-      : `<p class="sub">Prevalgono coltivi (bosco e pascolo ${Math.round(p.bosco_pascolo * 100)}%): vincoli da valutare particella per particella.</p>`}
-    <h2>Copertura del suolo</h2><div class="bar">${lc.map(([k, v]) => `<i style="width:${v * 100}%;background:${(LC[k] || ['', '#666'])[1]}"></i>`).join('')}</div>
-    <div class="legend">${lc.map(([k, v]) => `<span><i style="background:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${Math.round(v * 100)}%</span>`).join('')}</div>
-    <h2>Particelle catastali${p.n_particelle == null ? '' : ` (${p.n_particelle})`}</h2>${p.n_particelle == null ? '<p>Non ancora estratte per questa bozza.</p>' : R ? `<div class="parc">${Object.entries(fogli).map(([fg, ps]) => `<b>Foglio ${fg}</b>: ${ps.join(', ')}`).join('<br>') || 'nessuna'}</div>` : lockBox()}`;
-  $('card').style.display = 'block'; $('card').scrollTop = 0;
+      <tr><td>Coltivi bruciati<br><span class="small mut">da quantificare con le denunce degli agricoltori</span></td><td>${fmt((p.lc[40] || 0) * p.ha, 1)} ha</td></tr></table></section>
+    <section><h3>Vincoli di legge</h3>${p.vincolo ? `<table><tr><td>Destinazione d'uso immutabile</td><td>fino al ${plus(p.dal, 15)}</td></tr><tr><td>Divieto di costruire, pascolo e caccia</td><td>fino al ${plus(p.dal, 10)}</td></tr><tr><td>Niente rimboschimenti pubblici non autorizzati</td><td>fino al ${plus(p.dal, 5)}</td></tr></table>`
+      : `<p class="small mut">Prevalgono coltivi (bosco e pascolo ${Math.round(p.bosco_pascolo * 100)}%): vincoli da valutare particella per particella.</p>`}</section>
+    <section><h3>Copertura del suolo</h3><div class="mix">${lc.map(([k, v]) => `<i style="width:${v * 100}%;background:${(LC[k] || ['', '#666'])[1]}"></i>`).join('')}</div>
+    <ul class="key left">${lc.map(([k, v]) => `<li><i style="--c:${(LC[k] || ['', '#666'])[1]}"></i>${(LC[k] || ['Altro'])[0]} ${Math.round(v * 100)}%</li>`).join('')}</ul></section>
+    <section><h3>Particelle catastali${p.n_particelle == null ? '' : ` (${p.n_particelle})`}</h3>${p.n_particelle == null ? '<p>Non ancora estratte per questa bozza.</p>' : R ? `<div class="parc">${Object.entries(fogli).map(([fg, ps]) => `<b>Foglio ${fg}</b>: ${ps.join(', ')}`).join('<br>') || 'nessuna'}</div>` : lockBox()}</section>`;
+  $('ans').textContent = `Area ${p.id}: ${fmt(p.ha, 1)} ettari bruciati`; $('lead').hidden = $('tabs').hidden = $('pan').hidden = true; $('card').hidden = false;
+  if (fly !== null) { if (small.matches) (fly ? $('mapw') : $('card')).scrollIntoView({block:fly ? 'start' : 'nearest'}); else $('data').scrollTop = 0; }
 }
-function hide() { $('card').style.display = 'none'; if (sel) map.setFeatureState({source:'a', id:sel}, {sel:false}); sel = null; }
+function hide() { $('card').hidden = true; $('lead').hidden = $('tabs').hidden = $('pan').hidden = false; $('ans').innerHTML = HEAD; home(calm()); if (!small.matches) $('data').scrollTop = 0; if (sel) map.setFeatureState({source:'a', id:sel}, {sel:false}); sel = null; }
 
 // ---------- visore prima/dopo: scarica solo il riquadro dell'area dai file Sentinel-2 (COG) ----------
 let V = null, vwN = 0;   // vwN cambia a ogni apertura o chiusura: i download di un'area precedente vengono ignorati
 const vwSide = {pre: ['cA', 'wA', 'dA', 'lA'], post: ['cB', 'wB', 'dB', 'lB']};
 function vwBusy(k, on) { const [c, w] = vwSide[k]; $(w).hidden = !on; $('vw').querySelectorAll(`[data-do$=",${c}"],[data-do="save,${c},${k == 'pre' ? 'prima' : 'dopo'}"]`).forEach(b => b.disabled = on || !V); }
 function vwBlank(k) { const cv = $(vwSide[k][0]), c = cv.getContext('2d'); c.setLineDash([]); c.fillStyle = '#141518'; c.fillRect(0, 0, cv.width, cv.height); }
-function vwOff() { vwN++; $('vw').style.display = 'none'; }
+function vwOff() { vwN++; $('vw').style.display = 'none'; $('card').querySelector('[data-do^=viewer]')?.focus(); }
 async function stac(lon, lat, from, to) {
   const r = await fetch('https://earth-search.aws.element84.com/v1/search', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
     collections:['sentinel-2-l2a'], intersects:{type:'Point', coordinates:[lon, lat]}, datetime:`${from}T00:00:00Z/${to}T23:59:59Z`,
@@ -238,7 +230,7 @@ async function viewer(id) {
   for (const k of ['pre', 'post']) { const [c, , d, l] = vwSide[k]; $(c).style.visibility = 'hidden'; $(d).textContent = $(l).textContent = ''; vwBusy(k, true); }
   $('sl').style.visibility = 'hidden';
   const f = D.features.find(f => f.properties.id == id), p = f.properties;
-  $('vw').style.display = 'flex'; $('vT').textContent = `Area ${id} — ${fmt(p.ha, 1)} ha, incendio del ${dt(p.dal)}`; $('vst').textContent = 'Cerco le immagini…';
+  $('vw').style.display = 'flex'; $('vX').focus(); $('vT').textContent = `Area ${id} — ${fmt(p.ha, 1)} ha, incendio del ${dt(p.dal)}`; $('vst').textContent = 'Cerco le immagini…';
   const b = bbox(f.geometry), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   const stop = t => { vwBusy('pre', false); vwBusy('post', false); $('vst').textContent = t; };
   let pre, post;
@@ -273,16 +265,16 @@ async function draw(k) {
     c.strokeStyle = '#00e5ff'; c.lineWidth = Math.max(1.5, W / 700); c.setLineDash([6, 4]);
     const g = V.f.geometry; (g.type == 'Polygon' ? [g.coordinates] : g.coordinates).forEach(pol => pol.forEach(ring => { c.beginPath();
       ring.forEach((pt, i) => { const [x, y] = proj4('EPSG:4326', UTM, pt); const px = (x - x0) / (x1 - x0) * W, py = (y1 - y) / (y1 - y0) * H; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); }));
-    c.setLineDash([]); c.font = `${Math.max(11, W / 70)}px system-ui`; const tx = `Sentinel-2 · ${dt(it.properties.datetime.slice(0, 10))} · Fire Tracker Sicilia · elaborazione sperimentale`;
+    c.setLineDash([]); c.font = `${Math.max(11, W / 70)}px Rethink Sans, system-ui`; const tx = `Sentinel-2 · ${dt(it.properties.datetime.slice(0, 10))} · Fire Tracker Sicilia · elaborazione sperimentale`;
     c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, H - Math.max(11, W / 70) * 1.8, c.measureText(tx).width + 16, Math.max(11, W / 70) * 1.8); c.fillStyle = '#fff'; c.fillText(tx, 8, H - Math.max(11, W / 70) * .55);
     vwBusy(k, false);
     if ($('wA').hidden && $('wB').hidden) $('vst').textContent = `${W}×${H} px · ${fmt((x1 - x0) / 1000, 1)}×${fmt((y1 - y0) / 1000, 1)} km`;
   } catch (e) { if (old()) return; vwBusy(k, false); $('vst').textContent = 'Errore nel caricare l\'immagine: ' + e.message; }
 }
 const cmp = $('cmp'); let drag = false;
-const slide = e => { const r = $('cB').getBoundingClientRect(), x = Math.min(Math.max(((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width, 0), 1);
+const slide = e => { const r = $('cB').getBoundingClientRect(), x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
   $('cA').style.clipPath = `inset(0 ${100 - x * 100}% 0 0)`; $('sl').style.left = (r.left - cmp.getBoundingClientRect().left + x * r.width) + 'px'; };
-cmp.onmousedown = e => { drag = true; slide(e); }; onmouseup = () => drag = false; cmp.onmousemove = e => drag && slide(e); cmp.ontouchmove = slide;
+cmp.onpointerdown = e => { drag = true; cmp.setPointerCapture(e.pointerId); slide(e); }; cmp.onpointerup = cmp.onpointercancel = () => drag = false; cmp.onpointermove = e => drag && slide(e);
 function save(c, nm) { $(c).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${C}_${Y}_area${V.id}_${nm}_${(nm == 'prima' ? $('dA') : $('dB')).textContent.trim().slice(0, 10).replaceAll('/', '-')}.png`; a.click(); }); }
 function tab(c) { $(c).toBlob(b => window.open(URL.createObjectURL(b), '_blank')); }
 
@@ -296,10 +288,10 @@ async function unlock(k) {
   A.forEach(p => p.particelle = clean(par[p.id] || [])); R = true; printable();   // chiave solo in memoria, mai salvata
 }
 async function tryUnlock() { $('kMsg').textContent = 'Verifico…';
-  try { await unlock($('kIn').value); if (sel) show(sel, false); } catch (_) { $('kMsg').textContent = 'Chiave non valida.'; } }
+  try { await unlock($('kIn').value); if (sel) show(sel, null); } catch (_) { $('kMsg').textContent = 'Chiave non valida.'; } }
 function ask(then) { const k = prompt('Chiave di accesso ai dati catastali del Comune'); if (k) unlock(k).then(then).catch(() => alert('Chiave non valida.')); }
-const lockBox = () => `<div class="sub">Riservate all'amministrazione comunale. Inserisci la chiave di accesso.</div>
-  <div class="btns"><input id="kIn" type="password" autocomplete="off" placeholder="chiave di accesso" data-enter="tryUnlock" style="flex:2;background:#1a1b1f;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:7px;font:inherit;font-size:12px"><button data-do="tryUnlock">Sblocca</button></div><div class="note" id="kMsg"></div>`;
+const lockBox = () => `<p class="small">Riservate all'amministrazione comunale. Inserisci la chiave di accesso.</p>
+  <div class="acts"><input class="field" id="kIn" aria-label="Chiave di accesso" type="password" autocomplete="off" placeholder="Chiave di accesso" data-enter="tryUnlock" style="flex:2 1 160px;width:auto;min-width:0"><button class="btn" type="button" data-do="tryUnlock">Sblocca</button></div><p class="small warn" id="kMsg" role="status"></p>`;
 
 // ---------- documenti ----------
 function rows() {
@@ -322,7 +314,10 @@ function printable() {
 }
 
 // pulsanti: niente codice dentro l'HTML, così la regola di sicurezza (CSP) può vietare ogni script estraneo
+[$('plan'), $('list')].forEach(l => l.onclick = e => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i, true); });
+addEventListener('ft-tema', () => { if (map.getLayer('sat')) map.setPaintProperty('sat', 'raster-brightness-max', sky()); charts(); });
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; charts(); } });
 const ACT = {print: () => print(), vwOff, hide, save, step, tab, tryUnlock, viewer};
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return;
   const [f, ...a] = b.dataset.do.split(','); ACT[f]?.(...a.map(x => /^-?\d+$/.test(x) ? +x : x)); });
-document.addEventListener('keydown', e => { if (e.key == 'Enter' && e.target.dataset?.enter) ACT[e.target.dataset.enter]?.(); });
+document.addEventListener('keydown', e => { if (e.key == 'Escape' && $('vw').style.display == 'flex') return vwOff(); if (e.key == 'Enter' && e.target.dataset?.enter) ACT[e.target.dataset.enter]?.(); });
