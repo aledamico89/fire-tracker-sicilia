@@ -14,10 +14,17 @@ jobs:
     steps:  # versioni bloccate all'impronta esatta del codice
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with: {persist-credentials: false}
+      - name: Modello riservato  # repository privato, chiave di sola lettura; se manca si pubblica solo il pericolo meteo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with: {repository: aledamico89/fire-tracker-modello, ssh-key: "${{ secrets.FT_MODELLO }}", path: privato, persist-credentials: false}
+        continue-on-error: true
       - name: Previsione pericolo incendi
         env: {FT_ENTI: "${{ secrets.FT_ENTI }}"}  # chiavi degli enti, vedi scripts/enti.py
         run: pip install -q scikit-learn==1.9.0 cryptography==49.0.0 && python3 scripts/forecast.py
         continue-on-error: true
+      - name: Registro cifrato delle previsioni  # se non si riesce a leggere quello già online, il sito non viene ripubblicato
+        env: {FT_REGISTRO: "${{ secrets.FT_REGISTRO }}"}
+        run: python3 scripts/registro.py
       - name: Impronta dei file, contro le versioni vecchie in memoria
         run: python3 scripts/versione.py
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5

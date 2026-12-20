@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; connect-src 'self' data: blob: https://firetracker-sicilia.goatcounter.com https://tiles.maps.eox.at https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pericolo di incendio per ogni comune della Sicilia, oggi e nei prossimi sei giorni.">
+<meta name="theme-color" content="#141518">
+<title>Rischio incendi in Sicilia, comune per comune</title>
+<link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
+<link href="vendor/maplibre-gl.css?v=576b085f" rel="stylesheet">
+<link rel="stylesheet" href="atlante.css?v=7cb069ec">
+<script src="common.js?v=df25c4cd"></script>
+<script src="vendor/maplibre-gl.js?v=e877fe22" defer></script>
+<script src="rischio.js?v=61a64895" defer></script>
+</head>
+<body class="m">
+<div id="app">
+<header id="intro">
+  <div><div class="top"><a class="brand" href="./">Fire Tracker <span>Sicilia</span></a><button class="ico" id="theme" type="button"></button></div>
+  <div id="nav"></div></div>
+  <div class="seg" id="views" role="group" aria-label="Cosa vedere"><button data-v="oggi" aria-pressed="true">Oggi</button><button data-v="demo" aria-pressed="false">Demo 2023</button><button data-v="enti" aria-pressed="false">Per gli enti</button></div>
+  <div class="blk" aria-live="polite"><h1 id="ans">Carico la previsione…</h1><p id="lead"></p></div>
+  <div id="lock" class="blk" hidden>
+    <p>Probabilità di incendio, priorità e classifica dei comuni sono riservate a enti pubblici, protezione civile e ricerca.</p>
+    <form id="lockF" class="acts"><input class="field" style="flex:1 1 200px;width:auto;min-width:0" id="lockK" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave di accesso" aria-label="Chiave di accesso" aria-describedby="lockM"><button class="btn main" style="flex:0 0 auto">Apri</button></form>
+    <p class="warn" id="lockM" role="status"></p>
+    <p class="small"><a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=rischio-enti#contact" target="_blank" rel="noopener">Richiedi l'accesso</a> da un indirizzo istituzionale, oppure <button class="lnk" id="goDemo" type="button">prova la demo</button> con i dati veri del 2023.</p>
+  </div>
+  <div class="seg" id="modes" role="group" aria-label="Cosa mostra la mappa" hidden><button data-m="M" aria-pressed="true">Probabilità</button><button data-m="P" aria-pressed="false">Priorità</button><button data-m="F" aria-pressed="false">Meteo</button></div>
+  <div class="find" id="find"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Cerca il tuo comune" aria-label="Cerca il tuo comune"><ul id="ql" role="listbox" aria-label="Comuni" hidden></ul></div>
+</header>
+<main id="mapw"><div id="map" role="region" aria-label="Mappa dei comuni siciliani"></div>
+  <div id="week" class="under"><p id="weekT"></p><div id="days" role="group" aria-label="Giorno"></div>
+    <p class="src">Dati: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://sif.regione.sicilia.it/" target="_blank" rel="noopener">Corpo Forestale (SIF)</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
+<div id="data">
+  <section id="card" hidden aria-label="Il comune scelto"><div class="head"><h2 id="cName"></h2><span class="small mut" id="cSub"></span></div>
+    <p class="lv" id="cL"></p>
+    <dl class="kv"><div><dt>Temperatura</dt><dd id="cT"></dd></div><div><dt>Umidità min.</dt><dd id="cRH"></dd></div><div><dt>Vento</dt><dd id="cW"></dd></div></dl>
+    <p class="small" id="cM" hidden></p><p class="small mut" id="cHist"></p>
+    <div class="acts"><a class="btn" id="cLink" href="storico.html">Scheda storica</a><button class="btn" id="close" type="button">Tutta la Sicilia</button></div></section>
+  <section class="blk" id="hit" hidden></section>
+  <section class="blk"><h2 id="legT"></h2><ul class="leg" id="leg"></ul></section>
+  <section class="blk" id="rankW" hidden><h2 id="topT"></h2><ol class="rank" id="top"></ol></section>
+  <section class="blk" id="att" hidden></section>
+  <section class="blk" id="tips"><h2>Se il pericolo è alto</h2>
+    <p>Non accendere fuochi, non bruciare stoppie o sterpaglie e non parcheggiare sull'erba secca.</p>
+    <p>Vedi fumo o fiamme? Allontanati e chiama il <b><a href="tel:112">112</a></b> o il <b><a href="tel:1515">1515</a></b>.</p>
+    <p>Incendiare un bosco è un reato. Su boschi e pascoli bruciati la legge vieta per anni di costruire, cacciare e pascolare.</p></section>
+  <div>
+  <details><summary>Metodo e limiti</summary>
+    <p><b>Pericolo meteo:</b> Fire Weather Index (FWI) canadese, lo stesso usato dal sistema europeo EFFIS, calcolato a mezzogiorno per il centro di ogni comune con le previsioni Open-Meteo e gli ultimi 60 giorni di meteo. Classi EFFIS. Si aggiorna ogni mattina.</p>
+    <p><b>Priorità (enti e demo):</b> somma della classe di pericolo (0–5) e della propensione storica del comune (0 = bassa, 1 = media se tra il 60% dei comuni con più incendi censiti dal 2010 al 2025, 2 = alta se nel 10% più colpito). 0–1 bassa, 2–3 media, 4–5 alta, 6+ massima.</p>
+    <p>Il FWI misura quanto il meteo favorisce innesco e propagazione, non la probabilità che un incendio avvenga. Previsione a punto singolo per comune: nei comuni estesi o montuosi le condizioni variano.</p>
+    <p>Prototipo di ricerca, <b>non sostituisce i bollettini ufficiali</b> della Protezione Civile regionale.</p>
+  </details>
+  <details id="mlBox" hidden><summary>Come funziona il modello ML</summary>
+    <p>Il modello confronta le condizioni di ogni comune con quelle di ogni giorno dal 2012 al 2025 (<span id="mlN"></span>) e stima quanto spesso, in situazioni simili, c'è stato un incendio.</p>
+    <p><b>Cosa guarda:</b> il meteo, il periodo dell'anno, il territorio e la storia degli incendi di ogni comune.</p>
+    <p><b>Da cosa impara:</b> dagli incendi censiti dal Corpo Forestale della Regione Siciliana e dai satelliti NASA. L'impostazione è ispirata a Mesogeos (Track A).</p>
+    <p><b>Cosa è aperto e cosa no:</b> il codice del sito e i risultati della verifica sono pubblici. Il modello e il modo in cui è addestrato sono riservati, anche perché nessuno possa ricalcolare le probabilità di oggi. Enti e ricercatori possono chiedere di esaminarlo.</p>
+    <p><b>Nella demo</b> il modello ha imparato solo dagli anni 2012–2022.</p>
+    <p>Verifica: ogni anno è previsto da un modello che conosce solo gli anni precedenti (<span id="mlTest"></span>).</p>
+    <div class="tabw" tabindex="0" role="region" aria-label="Risultati della verifica"><table id="mlTab"></table></div>
+    <p><b>39 comuni al giorno:</b> quota di incendi caduti nei 39 comuni (il 10%) indicati ogni giorno come più a rischio. <b>Top 10%:</b> lo stesso, ma scegliendo tra tutti i comuni e tutti i giorni insieme, contando gli incendi oppure gli ettari bruciati. <b>Stagione storica:</b> guarda solo quanto il comune ha bruciato in quel periodo negli anni precedenti, senza meteo. <b>AUROC:</b> capacità di distinguere i casi con e senza incendio (0,5 = a caso, 1 = perfetta).</p>
+    <p>La verifica usa il meteo osservato: con quello previsto, soprattutto a più giorni, l'attendibilità reale può essere più bassa.</p>
+    <p>Il censimento riguarda soprattutto boschi, pascoli e terreni vicini: i roghi di sterpaglie o rifiuti spesso non ci sono. Il modello non conosce le cause. Probabilità indicative, da leggere come confronto tra comuni e giorni.</p>
+  </details>
+  </div>
+</div>
+</div>
+</body>
+</html>

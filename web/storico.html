@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="atlante.css?v=7cb069ec">
 <script src="common.js?v=df25c4cd"></script>
 <script src="vendor/maplibre-gl.js?v=e877fe22" defer></script>
-<script src="storico.js?v=25bedc8e" defer></script>
+<script src="storico.js?v=8c1e9506" defer></script>
 <style>@media print{#mapw,.top,#nav,.seg,.find,#all,.acts,.ft-foot{display:none!important}#app{display:block}:root,:root[data-theme]{--bg:#fff;--card:#fff;--txt:#000;--mut:#444}}</style>
 </head>
 <body class="m">
@@ -21,27 +21,28 @@
   <div><div class="top"><a class="brand" href="./">Fire Tracker <span>Sicilia</span></a><button class="ico" id="theme" type="button"></button></div>
   <div id="nav"></div></div>
   <div class="blk" aria-live="polite"><h1 id="ans">Carico lo storico…</h1><p id="lead"></p></div>
-  <div class="seg" role="group" aria-label="Cosa mostra la mappa"><button id="vCells" type="button" aria-pressed="true">Dove brucia spesso</button><button id="vCom" type="button" aria-pressed="false">Per comune</button></div>
+  <div class="seg" id="viste" role="group" aria-label="Cosa mostra la mappa"><button data-v="cells" type="button" aria-pressed="true">Dove brucia spesso</button><button data-v="uff" type="button" aria-pressed="false">Incendi censiti</button><button data-v="sat" type="button" aria-pressed="false">Satellite</button></div>
   <div class="find" id="find"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Cerca il tuo comune" aria-label="Cerca il tuo comune"><ul id="ql" role="listbox" aria-label="Comuni" hidden></ul></div>
 </header>
 <main id="mapw"><div id="map" role="region" aria-label="Mappa degli incendi passati in Sicilia"></div>
   <div class="under"><p id="keyT"></p><ul class="key" id="key"></ul>
-    <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
+    <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://sif.regione.sicilia.it/" target="_blank" rel="noopener">Corpo Forestale (SIF)</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
 <div id="data">
   <section id="card" hidden aria-label="Il comune scelto"><div class="head"><h2 id="cName"></h2><span class="small mut" id="cSub"></span></div>
-    <dl class="kv"><div><dt>Inneschi stimati</dt><dd id="kIgn"></dd></div><div><dt>Anni con incendi</dt><dd id="kYrs"></dd></div><div><dt>Ultimo anno</dt><dd id="kLast"></dd></div></dl>
-    <div class="blk"><h3 class="small mut">Rilevazioni per anno</h3><canvas class="ch" id="cCom"></canvas></div>
-    <p class="small mut">Dati satellitari NASA FIRMS MODIS. Stima indicativa, da integrare con il catasto incendi comunale.</p>
+    <dl class="kv"><div><dt>Incendi censiti 2010–2025</dt><dd id="kUff"></dd></div><div><dt>Ettari bruciati</dt><dd id="kHa"></dd></div><div><dt>Inneschi da satellite dal 2001</dt><dd id="kIgn"></dd></div><div><dt>Anni con incendi</dt><dd id="kYrs"></dd></div><div><dt>Ultimo anno</dt><dd id="kLast"></dd></div></dl>
+    <div class="blk"><h3 class="small mut" id="tCom"></h3><canvas class="ch" id="cCom"></canvas></div>
+    <p class="small mut">Fonti: Corpo Forestale della Regione Siciliana (SIF) e NASA FIRMS MODIS. Dati indicativi: fa fede il catasto incendi comunale.</p>
     <div class="acts"><a class="btn" href="rischio.html">Pericolo oggi</a><button class="btn" id="print" type="button">Stampa o PDF</button><button class="btn" id="close" type="button">Tutta la Sicilia</button></div></section>
   <div id="all" style="display:contents">
   <section class="blk"><h2>Tutta la Sicilia</h2>
-    <dl class="kv"><div><dt>Rilevazioni</dt><dd id="sDet"></dd></div><div><dt>Inneschi stimati</dt><dd id="sIgn"></dd></div><div><dt>Aree bruciate in 5 o più anni</dt><dd id="sRec"></dd></div></dl></section>
-  <section class="blk"><h2>Inneschi per anno</h2><canvas class="ch" id="cYear"></canvas></section>
+    <dl class="kv"><div><dt>Incendi censiti 2010–2025</dt><dd id="sUff"></dd></div><div><dt>Ettari bruciati</dt><dd id="sHa"></dd></div><div><dt>Inneschi da satellite dal 2001</dt><dd id="sIgn"></dd></div><div><dt>Aree bruciate in 5 o più anni</dt><dd id="sRec"></dd></div></dl></section>
+  <section class="blk"><h2 id="tYear"></h2><canvas class="ch" id="cYear"></canvas></section>
   <section class="blk"><h2>Per mese</h2><canvas class="ch" id="cMonth"></canvas></section>
   <section class="blk"><h2>Per giorno della settimana</h2><canvas class="ch" id="cWday"></canvas><p id="wNote"></p></section>
-  <section class="blk"><h2>Comuni con più inneschi</h2><ol class="rank" id="top"></ol></section>
+  <section class="blk"><h2 id="tTop"></h2><ol class="rank" id="top"></ol></section>
   <div><details><summary>Metodo e limiti</summary>
-    <p>Fonte: NASA FIRMS, sensore MODIS (pixel 1 km), unica serie omogenea dal 2001. Esclusi vulcano (Etna), fonti industriali fisse, mare e rilevazioni a bassa confidenza.</p>
+    <p><b>Perché due conteggi?</b> Gli <b>incendi censiti</b> sono quelli rilevati sul posto dal Corpo Forestale, dal 2010 al 2025, con data, comune e superficie. Gli <b>inneschi da satellite</b> sono punti di calore: comprendono roghi agricoli e di rifiuti, e perdono molti incendi piccoli. Nello stesso comune i due numeri possono essere molto diversi. Ogni incendio è contato nel comune indicato dal censimento; 90 incendi senza comune sono esclusi.</p>
+    <p>Satellite: NASA FIRMS, sensore MODIS (pixel 1 km), unica serie omogenea dal 2001. Esclusi vulcano (Etna), fonti industriali fisse, mare e rilevazioni a bassa confidenza.</p>
     <p>Una rilevazione è un pixel caldo durante un passaggio del satellite (4 al giorno): misura quanto e dove brucia, non l'area bruciata in ettari. Incendi piccoli o brevi possono sfuggire.</p>
     <p>Innesco stimato: rilevazione senza altri focolai entro circa 2 km nei 3 giorni precedenti. È un'approssimazione: non distingue cause naturali, colpose o dolose, e include bruciature agricole.</p>
     <p>Confini comunali: openpolis/ISTAT (CC BY 4.0). Popolazione: © OpenStreetMap (ODbL).</p>

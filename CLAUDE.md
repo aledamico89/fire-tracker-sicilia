@@ -15,4 +15,4 @@
 - Ruoli: Claude scrive il codice, il maintainer cura design/UX.
 - Fase 1: dashboard replay incendi Palermo 24-25 luglio 2023 (FIRMS, vento Open-Meteo/ERA5, terreno 3D).
 - `firetrack` (guillaumebdx) non ha licenza: solo ispirazione, non copiare codice.
-- Struttura: `scripts/` (Python, prepara dati) → `web/data/*.json` (piccoli) → `web/index.html`.
+- Struttura: `scripts/` (Python, prepara dati; il modello è riservato, in `privato/`, repository a parte: mai copiarne codice o dettagli qui) → `web/data/*.json` (piccoli) → `web/index.html`.

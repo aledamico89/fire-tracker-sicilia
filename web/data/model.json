@@ -1,0 +1,126 @@
+{
+ "base_rate": 0.005916260163414807,
+ "fino": "2025-12-31",
+ "train": "2012–2025",
+ "test": "2018–2025",
+ "casi": 1999574,
+ "inneschi": 11830,
+ "n_test_ign": 7183,
+ "ettari": 232301,
+ "metrics": {
+  "Modello ML": {
+   "auroc": 0.917,
+   "auprc": 0.09,
+   "top10": 0.729,
+   "ettari10": 0.839,
+   "giorno10": 0.444
+  },
+  "Modello ML, a 6 giorni": {
+   "auroc": 0.916,
+   "auprc": 0.089,
+   "top10": 0.727,
+   "ettari10": 0.823,
+   "giorno10": 0.439
+  },
+  "Priorità (meteo + storico)": {
+   "auroc": 0.871,
+   "auprc": 0.052,
+   "top10": 0.531,
+   "ettari10": 0.752,
+   "giorno10": 0.319
+  },
+  "Solo meteo (FWI)": {
+   "auroc": 0.841,
+   "auprc": 0.029,
+   "top10": 0.475,
+   "ettari10": 0.71,
+   "giorno10": 0.148
+  },
+  "Stagione storica del comune": {
+   "auroc": 0.885,
+   "auprc": 0.067,
+   "top10": 0.666,
+   "ettari10": 0.655,
+   "giorno10": 0.426
+  }
+ },
+ "attendibilita": [
+  {
+   "da": 0,
+   "a": 0.001,
+   "casi": 575610,
+   "inneschi": 114,
+   "atteso": 0.0003
+  },
+  {
+   "da": 0.001,
+   "a": 0.002,
+   "casi": 93359,
+   "inneschi": 131,
+   "atteso": 0.0014
+  },
+  {
+   "da": 0.002,
+   "a": 0.005,
+   "casi": 112853,
+   "inneschi": 424,
+   "atteso": 0.0033
+  },
+  {
+   "da": 0.005,
+   "a": 0.01,
+   "casi": 84507,
+   "inneschi": 671,
+   "atteso": 0.0072
+  },
+  {
+   "da": 0.01,
+   "a": 0.02,
+   "casi": 61338,
+   "inneschi": 956,
+   "atteso": 0.0141
+  },
+  {
+   "da": 0.02,
+   "a": 0.04,
+   "casi": 38006,
+   "inneschi": 1182,
+   "atteso": 0.0281
+  },
+  {
+   "da": 0.04,
+   "a": 0.07,
+   "casi": 19883,
+   "inneschi": 1085,
+   "atteso": 0.0525
+  },
+  {
+   "da": 0.07,
+   "a": 0.1,
+   "casi": 7347,
+   "inneschi": 609,
+   "atteso": 0.0826
+  },
+  {
+   "da": 0.1,
+   "a": 0.15,
+   "casi": 4202,
+   "inneschi": 483,
+   "atteso": 0.1196
+  },
+  {
+   "da": 0.15,
+   "a": 0.2,
+   "casi": 1375,
+   "inneschi": 214,
+   "atteso": 0.1715
+  },
+  {
+   "da": 0.2,
+   "a": 1,
+   "casi": 1307,
+   "inneschi": 318,
+   "atteso": 0.2671
+  }
+ ]
+}

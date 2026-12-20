@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 .secrets/
 web/data/previsione_enti.json
+web/data/registro.json
+privato/
