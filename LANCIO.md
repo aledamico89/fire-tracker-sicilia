@@ -34,10 +34,11 @@ Legenda: **A** = Alessio · **C** = Claude · ✅ fatto · ⏳ in corso · ⛔ b
 - [x] **A** Pagina Rischio a tre viste, approvata e online: per tutti meteo e demo del luglio 2023, per gli enti previsione completa con chiave
 - [ ] **A+C** Per attivare la vista enti: salvare le chiavi degli enti nei segreti di GitHub (nome `FT_ENTI`); senza, la vista enti risulta non disponibile
 - [x] **C** Modello potenziato: satellite VIIRS, inneschi recenti ogni mattina, attendibilità misurata e mostrata a enti e demo (online)
-- [x] **C** Modello riaddestrato sugli incendi del Corpo Forestale e confrontato con la stagione storica (in locale, da pubblicare)
-- [x] **C** Storico: incendi censiti separati dagli inneschi da satellite (in locale, da pubblicare)
-- [ ] **A** Attivare il registro delle previsioni: segreto `FT_REGISTRO` su GitHub (la chiave è in `.secrets/registro.key`: farne una copia)
-- [ ] **C** Verifica del modello con le previsioni meteo reali, non con il meteo osservato
+- [x] **C** Modello riaddestrato sugli incendi del Corpo Forestale e confrontato con la stagione storica
+- [x] **C** Storico: incendi censiti separati dagli inneschi da satellite
+- [x] **C** Registro delle previsioni attivo dal 20 dicembre 2026
+- [ ] **A** Fare una copia delle chiavi fuori dal computer
+- [x] **C** Verifica del modello con le previsioni meteo reali 2024 e 2025: regge fino a 3 giorni, non a 6
 - [ ] **C** Riaddestrare il modello dopo il 1° aprile, con gli incendi 2026
 - [ ] **A** Decidere a chi dare le chiavi (solo indirizzi istituzionali o persone verificate); nuova chiave e revoca con `scripts/enti.py`
 - [x] **A+C** Modello e addestramento riservati, fuori dal progetto pubblico

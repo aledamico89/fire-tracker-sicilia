@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="atlante.css?v=7cb069ec">
 <script src="common.js?v=df25c4cd"></script>
 <script src="vendor/maplibre-gl.js?v=e877fe22" defer></script>
-<script src="rischio.js?v=61a64895" defer></script>
+<script src="rischio.js?v=1fbdde59" defer></script>
 </head>
 <body class="m">
 <div id="app">
@@ -59,11 +59,13 @@
     <p><b>Cosa guarda:</b> il meteo, il periodo dell'anno, il territorio e la storia degli incendi di ogni comune.</p>
     <p><b>Da cosa impara:</b> dagli incendi censiti dal Corpo Forestale della Regione Siciliana e dai satelliti NASA. L'impostazione è ispirata a Mesogeos (Track A).</p>
     <p><b>Cosa è aperto e cosa no:</b> il codice del sito e i risultati della verifica sono pubblici. Il modello e il modo in cui è addestrato sono riservati, anche perché nessuno possa ricalcolare le probabilità di oggi. Enti e ricercatori possono chiedere di esaminarlo.</p>
-    <p><b>Nella demo</b> il modello ha imparato solo dagli anni 2012–2022.</p>
-    <p>Verifica: ogni anno è previsto da un modello che conosce solo gli anni precedenti (<span id="mlTest"></span>).</p>
+    <p><b>Nella demo</b> il modello ha imparato solo dagli anni 2012–2022 e usa il meteo osservato, non quello previsto.</p>
+    <p><b>Prova con le previsioni reali</b> (<span id="mlPrevN"></span>): per ogni giorno il modello riceve solo ciò che si sapeva allora, previsioni meteo comprese.</p>
+    <div class="tabw" tabindex="0" role="region" aria-label="Risultati con le previsioni reali"><table id="mlPrev"></table></div>
+    <p><b>Verifica lunga</b> (<span id="mlTest"></span>): ogni anno è previsto da un modello che conosce solo gli anni precedenti, ma con il meteo osservato. Le percentuali sono più alte soprattutto perché comprende anche i mesi freddi, quando è facile escludere gli incendi.</p>
     <div class="tabw" tabindex="0" role="region" aria-label="Risultati della verifica"><table id="mlTab"></table></div>
     <p><b>39 comuni al giorno:</b> quota di incendi caduti nei 39 comuni (il 10%) indicati ogni giorno come più a rischio. <b>Top 10%:</b> lo stesso, ma scegliendo tra tutti i comuni e tutti i giorni insieme, contando gli incendi oppure gli ettari bruciati. <b>Stagione storica:</b> guarda solo quanto il comune ha bruciato in quel periodo negli anni precedenti, senza meteo. <b>AUROC:</b> capacità di distinguere i casi con e senza incendio (0,5 = a caso, 1 = perfetta).</p>
-    <p>La verifica usa il meteo osservato: con quello previsto, soprattutto a più giorni, l'attendibilità reale può essere più bassa.</p>
+    <p>Da dicembre 2026 il meteo previsto viene corretto per il suo scarto medio da quello osservato. Le percentuali della prova sono calcolate senza questa correzione.</p>
     <p>Il censimento riguarda soprattutto boschi, pascoli e terreni vicini: i roghi di sterpaglie o rifiuti spesso non ci sono. Il modello non conosce le cause. Probabilità indicative, da leggere come confronto tra comuni e giorni.</p>
   </details>
   </div>

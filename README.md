@@ -58,7 +58,19 @@ Stima la probabilità di un incendio censito per comune e giorno. Impara dagli i
 
 Il confronto che conta è con la **stagione storica**: sapere dove e quando un comune brucia di solito. Il vantaggio del modello è chiaro sugli ettari, piccolo nella scelta dei comuni giorno per giorno. Nella fascia più alta ne indicava 27 su 100 e ne sono successi 24.
 
-Limiti: la verifica usa il meteo osservato (ERA5, griglia di 50 km), la previsione quotidiana quello previsto al centro del comune; anche la riga "a 6 giorni" usa meteo osservato. Il censimento riguarda soprattutto boschi, pascoli e terreni vicini. Il modello si riaddestra a mano, dopo il 1° aprile, quando esce l'anno nuovo.
+**Prova con le previsioni meteo reali** (maggio–ottobre 2024 e 2025, 1.588 incendi): per ogni giorno il modello riceve solo ciò che si sapeva allora.
+
+| Metodo | Incendi nel 10% dei casi più a rischio | Ettari nel 10% dei casi più a rischio | Incendi nei 39 comuni indicati ogni giorno |
+|---|---|---|---|
+| Modello, 1 giorno prima | 54% | 70% | 42% |
+| Modello, 3 giorni prima | 52% | 68% | 42% |
+| Modello, 6 giorni prima | 50% | 53% | 41% |
+| Stagione storica del comune | 49% | 52% | 40% |
+| Solo meteo previsto (FWI), 1 giorno prima | 25% | 48% | 11% |
+
+Queste percentuali sono più basse della tabella sopra soprattutto perché riguardano solo i mesi caldi. Fino a 3 giorni il modello fa meglio della stagione storica, soprattutto sugli ettari; a 6 giorni il vantaggio non è dimostrato.
+
+Limiti: due sole stagioni con previsioni reali. Il censimento riguarda soprattutto boschi, pascoli e terreni vicini. Il modello si riaddestra a mano, dopo il 1° aprile, quando esce l'anno nuovo.
 
 ### Registro delle previsioni (`scripts/registro.py`)
 Ogni mattina la previsione del giorno viene aggiunta, cifrata, a `web/data/registro.json`. A fine stagione, pubblicando la chiave, chiunque può confrontarla con gli incendi avvenuti. Si attiva con il segreto `FT_REGISTRO` su GitHub.

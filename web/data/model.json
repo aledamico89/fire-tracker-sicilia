@@ -122,5 +122,41 @@
    "inneschi": 318,
    "atteso": 0.2671
   }
- ]
+ ],
+ "previsioni": {
+  "test": "maggio–ottobre 2024 e 2025",
+  "n": 1588,
+  "righe": [
+   [
+    "Modello, 1 giorno prima",
+    0.535,
+    0.698,
+    0.424
+   ],
+   [
+    "Modello, 3 giorni prima",
+    0.52,
+    0.681,
+    0.418
+   ],
+   [
+    "Modello, 6 giorni prima",
+    0.504,
+    0.529,
+    0.409
+   ],
+   [
+    "Stagione storica del comune",
+    0.493,
+    0.524,
+    0.398
+   ],
+   [
+    "Solo meteo previsto (FWI), 1 giorno prima",
+    0.249,
+    0.482,
+    0.114
+   ]
+  ]
+ }
 }
