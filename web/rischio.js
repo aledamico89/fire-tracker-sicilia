@@ -35,10 +35,13 @@ Promise.all([get('forecast.json'), get('history.json'), get('comuni.geojson'), g
     $('mlTab').innerHTML = '<thead><tr><th scope="col">Metodo</th><th scope="col">39 comuni al giorno</th><th scope="col">Top 10%, incendi</th><th scope="col">Top 10%, ettari</th><th scope="col">AUROC</th></tr></thead><tbody>' + Object.entries(A).map(([k, v]) =>
       `<tr><th scope="row">${esc(k)}</th><td>${pc(v.giorno10)}</td><td>${pc(v.top10)}</td><td>${pc(v.ettari10)}</td><td>${num(v.auroc, 3)}</td></tr>`).join('') + '</tbody>';
     const V = M.previsioni, [g1, g3, g6, st] = V.righe;
-    $('att').innerHTML = `<h2>Quanto è affidabile</h2><p>Prova con le previsioni meteo fatte davvero, ${V.test}. Nel 10% di giorni e comuni indicati il giorno prima come più a rischio sono caduti il <b>${pc(g1[1])} degli incendi</b> e il <b>${pc(g1[2])} degli ettari</b>. Guardando solo la stagione storica del comune: ${pc(st[1])} e ${pc(st[2])}.</p><p class="small mut">Fino a 3 giorni il vantaggio resta, soprattutto sugli ettari. A 6 giorni il modello vale quanto la stagione storica.</p>`;
+    $('att').innerHTML = `<h2>Quanto è affidabile</h2><p>Prova con le previsioni meteo fatte davvero, ${V.test}. Nel 10% di giorni e comuni indicati il giorno prima come più a rischio sono caduti il <b>${pc(g1[1])} degli incendi</b> e il <b>${pc(g1[2])} degli ettari</b>. Guardando solo la stagione storica del comune: ${pc(st[1])} e ${pc(st[2])}.</p><p class="small mut">Fino a 3 giorni il vantaggio resta, soprattutto sugli ettari. Dal quarto giorno cala.</p>` + (V.giorni ? `<div class="tabw" tabindex="0" role="region" aria-label="Attendibilità per giorno"><table><thead><tr><th scope="col">Giorni prima</th>${V.giorni.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}<th scope="col">Stagione</th></tr></thead><tbody><tr><th scope="row">Incendi</th>${V.giorni.map(g => `<td>${pc(g[0])}</td>`).join('')}<td>${pc(st[1])}</td></tr><tr><th scope="row">Ettari</th>${V.giorni.map(g => `<td>${pc(g[1])}</td>`).join('')}<td>${pc(st[2])}</td></tr></tbody></table></div><p class="small mut">Quota caduta nel 10% di giorni e comuni indicati come più a rischio.</p>` : '');
     $('mlPrev').innerHTML = '<thead><tr><th scope="col">Metodo</th><th scope="col">39 comuni al giorno</th><th scope="col">Top 10%, incendi</th><th scope="col">Top 10%, ettari</th></tr></thead><tbody>' + V.righe.map(r => `<tr><th scope="row">${r[0]}</th><td>${pc(r[3])}</td><td>${pc(r[1])}</td><td>${pc(r[2])}</td></tr>`).join('') + '</tbody>';
     $('mlPrevN').textContent = `${V.test}, ${num(V.n)} incendi censiti`;
   }
+  // quanto vale la previsione fatta N giorni prima (prova con le previsioni meteo reali)
+  const lead = d => { const G = M.previsioni.giorni, st = M.previsioni.righe[3][2]; if (!G) return ''; const g = Math.min(Math.max(d, 1), G.length);
+    return ` Previsione a ${g} ${g === 1 ? 'giorno' : 'giorni'}: nei casi indicati come più a rischio cadevano il ${Math.round(G[g - 1][1] * 100)}% degli ettari bruciati (stagione storica ${Math.round(st * 100)}%).` + (g > 3 ? ' <span class="warn">Oltre i 3 giorni l\'attendibilità cala.</span>' : ''); };
   const rel = p => { const a = M.attendibilita.find(a => p < a.a) || M.attendibilita.at(-1), v = a.inneschi / a.casi * 100;
     return `quando il modello indicava tra ${num(a.da * 100, 1)} e ${num(a.a * 100, 1)}%, c'è stato un incendio ${num(v, v < 10 ? 1 : 0)} volte su 100 (${num(a.casi)} casi nella verifica)`; };
 
@@ -143,7 +146,7 @@ Promise.all([get('forecast.json'), get('history.json'), get('comuni.geojson'), g
     $('cName').textContent = C[i][0]; $('cSub').textContent = C[i][1]; $('cL').className = 'lv k' + c;
     $('cL').textContent = `Pericolo ${LV[c]}, indice ${num(f)}` + (full ? `. Priorità ${PRI[pcls(c + hist[i])]}` : '');
     $('cT').textContent = F.tmax[i][day] + '°'; $('cRH').textContent = F.rhmin[i][day] + '%'; $('cW').innerHTML = `${F.wmax[i][day]} <small>km/h</small>`;
-    $('cM').hidden = !full || !M; if (full && M) $('cM').innerHTML = `<b>Probabilità di incendio ${num(F.p[i][day] * 100, 1)}%</b>, ${num(ratio(i, day), 1)} volte la media siciliana. Attendibilità: ${rel(F.p[i][day])}.` + (view === 'enti' && day > 3 ? ' Oltre i 3 giorni la previsione vale poco più della stagione storica.' : '');
+    $('cM').hidden = !full || !M; if (full && M) $('cM').innerHTML = `<b>Probabilità di incendio ${num(F.p[i][day] * 100, 1)}%</b>, ${num(ratio(i, day), 1)} volte la media siciliana. Attendibilità: ${rel(F.p[i][day])}.` + lead(day);
     $('cHist').textContent = `Dal ${U.years[0]} al ${U.years.at(-1)}: ${num(cens[i])} ${cens[i] === 1 ? 'incendio censito' : 'incendi censiti'} dal Corpo Forestale, ${num(sum(U.ha[i]))} ettari.`;
     $('cLink').href = 'storico.html?c=' + i;
   }
