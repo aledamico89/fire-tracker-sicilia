@@ -57,6 +57,7 @@ window.FT = {
     const m = new maplibregl.Map({container:'map', attributionControl:false, cooperativeGestures:FT.small.matches,
       locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa', 'CooperativeGesturesHandler.WindowsHelpText':'Tieni premuto Ctrl e scorri per ingrandire', 'CooperativeGesturesHandler.MacHelpText':'Tieni premuto ⌘ e scorri per ingrandire',
         'NavigationControl.ZoomIn':'Ingrandisci', 'NavigationControl.ZoomOut':'Riduci', 'NavigationControl.ResetBearing':'Torna a nord', 'Map.Title':'Mappa', 'Popup.Close':'Chiudi'}, ...o});
+    m.ready = new Promise(r => m.once('load', r));   // 'load' scatta una volta sola: chi arriva dopo lo trova comunque
     m.addControl(new maplibregl.NavigationControl({showCompass:compass, visualizePitch:compass}), 'bottom-left');
     FT.small.addEventListener('change', e => m.cooperativeGestures[e.matches ? 'enable' : 'disable']());
     return m;
@@ -122,6 +123,6 @@ window.FT = {
       try { map.setSky({'sky-color':'#0f1a2a', 'horizon-color':'#3b4859', 'fog-color':'#2a3340', 'sky-horizon-blend':.7, 'horizon-fog-blend':.6, 'fog-ground-blend':.5,
         'atmosphere-blend':['interpolate', ['linear'], ['zoom'], 0, 1, 10, 0]}); } catch (_) {}
     };
-    map.loaded() ? go() : map.once('load', go);
+    map.ready.then(go);
   }
 };

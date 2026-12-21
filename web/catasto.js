@@ -105,7 +105,7 @@ Promise.all([fetch(`data/catasto_${C}_${Y}.json`).then(r => r.json()), fetch(`da
   map.on('mouseenter', 'af', () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', 'af', () => map.getCanvas().style.cursor = '');
   list();
   const s = +Q.get('a'); if (s) show(s, true);
-  }; map.loaded() ? layers() : map.on('load', layers);
+  }; map.ready.then(layers);
 }).catch(e => { console.error(e); $('ans').textContent = 'Non riesco a caricare questa scheda'; $('lead').textContent = 'Controlla la connessione e ricarica la pagina, oppure scegli un altro comune.'; });
 $('key').innerHTML = GR.map(g => `<li><i style="--c:${g[1]}"></i>${g[0]}</li>`).join('') + '<li><i style="--c:transparent;box-shadow:0 0 0 2px var(--txt)"></i>con vincolo</li>';
 
