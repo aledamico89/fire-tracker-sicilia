@@ -16,8 +16,8 @@ let zoomed = false;
 const ro = new ResizeObserver(() => { map.resize(); if (still && !zoomed) home({duration:0}); }); ro.observe($('map')); ro.observe(document.querySelector('.under'));
 
 const get = f => fetch('data/' + f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
-Promise.all([get('forecast.json'), get('history.json'), get('comuni.geojson'), get('demo_rischio.json'), get('ufficiali.json'), get('model.json').then(m => m.attendibilita ? m : null).catch(() => null), new Promise(r => map.once('style.load', r))])
-.then(([LIVE, H, G, DEMO, U, M]) => {
+Promise.all([get('forecast.json'), get('history.json'), get('comuni.geojson'), get('demo_rischio.json'), get('ufficiali.json'), get('model.json').then(m => m.attendibilita ? m : null).catch(() => null), get('esposizione.json').catch(() => null), new Promise(r => map.once('style.load', r))])
+.then(([LIVE, H, G, DEMO, U, M, ES]) => {
   // tre viste: oggi (pubblica, solo meteo), demo (luglio 2023, completa), enti (previsione di oggi completa, con chiave)
   let view = 'oggi', F = LIVE, full = false, P = null, locked = false, day = 0, mode = 'F', sel = -1;
   delete LIVE.p;
@@ -148,6 +148,8 @@ Promise.all([get('forecast.json'), get('history.json'), get('comuni.geojson'), g
     $('cT').textContent = F.tmax[i][day] + '°'; $('cRH').textContent = F.rhmin[i][day] + '%'; $('cW').innerHTML = `${F.wmax[i][day]} <small>km/h</small>`;
     $('cM').hidden = !full || !M; if (full && M) $('cM').innerHTML = `<b>Probabilità di incendio ${num(F.p[i][day] * 100, 1)}%</b>, ${num(ratio(i, day), 1)} volte la media siciliana. Attendibilità: ${rel(F.p[i][day])}.` + lead(day);
     $('cHist').textContent = `Dal ${U.years[0]} al ${U.years.at(-1)}: ${num(cens[i])} ${cens[i] === 1 ? 'incendio censito' : 'incendi censiti'} dal Corpo Forestale, ${num(sum(U.ha[i]))} ettari.`;
+    $('cEsp').hidden = !ES; if (ES) { const e = ES.comuni[i], k = ES.comuni.filter(x => x[4] > e[4]).length;
+      $('cEsp').innerHTML = `<b>Da proteggere:</b> ${num(e[4])} edifici a ridosso di boschi, macchia o pascoli (${k < n / 10 ? 'tra i comuni più esposti di Sicilia' : k < n / 2 ? 'nella metà più esposta dei comuni' : 'nella metà meno esposta dei comuni'}), ${num(e[0])} ettari di alberi, ${num(e[1])} di macchia e pascoli${e[5] ? `, ${num(e[5])} in aree protette Natura 2000` : ''}.`; }
     $('cLink').href = 'storico.html?c=' + i;
   }
   function pick(i, zoom) {

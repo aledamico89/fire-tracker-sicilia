@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="atlante.css?v=7cb069ec">
 <script src="common.js?v=ba9410b6"></script>
 <script src="vendor/maplibre-gl.js?v=e877fe22" defer></script>
-<script src="rischio.js?v=92517473" defer></script>
+<script src="rischio.js?v=e04b0bbd" defer></script>
 </head>
 <body class="m">
 <div id="app">
@@ -32,12 +32,12 @@
 </header>
 <main id="mapw"><div id="map" role="region" aria-label="Mappa dei comuni siciliani"></div>
   <div id="week" class="under"><p id="weekT"></p><div id="days" role="group" aria-label="Giorno"></div>
-    <p class="src">Dati: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://sif.regione.sicilia.it/" target="_blank" rel="noopener">Corpo Forestale (SIF)</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
+    <p class="src">Dati: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://esa-worldcover.org/en" target="_blank" rel="noopener">ESA WorldCover</a>, <a href="https://environment.ec.europa.eu/topics/nature-and-biodiversity/natura-2000_en" target="_blank" rel="noopener">Natura 2000 (EEA)</a>, <a href="https://sif.regione.sicilia.it/" target="_blank" rel="noopener">Corpo Forestale (SIF)</a>, ISTAT, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="sat">. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</span></p></div></main>
 <div id="data">
   <section id="card" hidden aria-label="Il comune scelto"><div class="head"><h2 id="cName"></h2><span class="small mut" id="cSub"></span></div>
     <p class="lv" id="cL"></p>
     <dl class="kv"><div><dt>Temperatura</dt><dd id="cT"></dd></div><div><dt>Umidità min.</dt><dd id="cRH"></dd></div><div><dt>Vento</dt><dd id="cW"></dd></div></dl>
-    <p class="small" id="cM" hidden></p><p class="small mut" id="cHist"></p>
+    <p class="small" id="cM" hidden></p><p class="small mut" id="cHist"></p><p class="small mut" id="cEsp" hidden></p>
     <div class="acts"><a class="btn" id="cLink" href="storico.html">Scheda storica</a><button class="btn" id="close" type="button">Tutta la Sicilia</button></div></section>
   <section class="blk" id="hit" hidden></section>
   <section class="blk"><h2 id="legT"></h2><ul class="leg" id="leg"></ul></section>
@@ -49,6 +49,7 @@
     <p>Incendiare un bosco è un reato. Su boschi e pascoli bruciati la legge vieta per anni di costruire, cacciare e pascolare.</p></section>
   <div>
   <details><summary>Metodo e limiti</summary>
+    <p><b>Da proteggere:</b> edifici di OpenStreetMap (in campagna non tutti sono mappati) che hanno entro 50–70 m una macchia continua di almeno 25 ettari di alberi, arbusti o prati, dove un incendio può correre. Alberi, macchia e pascoli da ESA WorldCover 2021 a 50 m: gli alberi comprendono anche uliveti e agrumeti. Aree protette: rete Natura 2000 (EEA).</p>
     <p><b>Pericolo meteo:</b> Fire Weather Index (FWI) canadese, lo stesso usato dal sistema europeo EFFIS, calcolato a mezzogiorno per il centro di ogni comune con le previsioni Open-Meteo e gli ultimi 60 giorni di meteo. Classi EFFIS. Si aggiorna ogni mattina.</p>
     <p><b>Priorità (enti e demo):</b> somma della classe di pericolo (0–5) e della propensione storica del comune (0 = bassa, 1 = media se tra il 60% dei comuni con più incendi censiti dal 2010 al 2025, 2 = alta se nel 10% più colpito). 0–1 bassa, 2–3 media, 4–5 alta, 6+ massima.</p>
     <p>Il FWI misura quanto il meteo favorisce innesco e propagazione, non la probabilità che un incendio avvenga. Previsione a punto singolo per comune: nei comuni estesi o montuosi le condizioni variano.</p>
