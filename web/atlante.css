@@ -99,3 +99,8 @@ select{font:inherit;color:inherit}
 }
 @media screen and (min-width:1024px) and (max-width:1180px){.m #nav{left:calc(var(--w) + 26px);transform:none}.m .nav a{padding:7px 9px}}
 @media print{#mapw{position:static;height:60vh}}
+.ft-cred{position:absolute;z-index:2;left:12px;bottom:10px;max-width:calc(100% - 24px);font-size:11px;line-height:1.4;color:rgba(255,255,255,.72);text-shadow:0 0 3px rgba(0,0,0,.9)}[data-theme=light] .ft-cred{color:rgba(0,0,0,.68);text-shadow:0 0 3px #fff}
+.ft-cred a,.ft-cred summary{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:2px}.ft-cred details{display:inline}.ft-cred summary{display:inline;min-height:0;cursor:pointer;font-weight:400}.ft-cred summary::-webkit-details-marker{display:none}.ft-cred summary::after,.ft-cred summary::before{content:none!important;display:none!important}
+.ft-cred .all{position:absolute;left:0;bottom:calc(100% + 6px);width:min(330px,calc(100vw - 32px));background:var(--bg);color:var(--txt);text-shadow:none;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;box-shadow:0 2px 12px rgba(0,0,0,.35)}.ft-cred .all a{color:inherit}
+@media screen and (min-width:1024px){.m .ft-cred{max-width:clamp(180px,calc(50% - 350px),480px)}}
+@media(max-width:1023px){.ft-cred{left:auto;right:10px;bottom:8px;max-width:calc(100% - 70px);text-align:right}.ft-cred .all{left:auto;right:0;text-align:left}}

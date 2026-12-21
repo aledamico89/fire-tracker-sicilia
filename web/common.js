@@ -57,7 +57,11 @@ window.FT = {
     const m = new maplibregl.Map({container:'map', attributionControl:false, cooperativeGestures:FT.small.matches,
       locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa', 'CooperativeGesturesHandler.WindowsHelpText':'Tieni premuto Ctrl e scorri per ingrandire', 'CooperativeGesturesHandler.MacHelpText':'Tieni premuto ⌘ e scorri per ingrandire',
         'NavigationControl.ZoomIn':'Ingrandisci', 'NavigationControl.ZoomOut':'Riduci', 'NavigationControl.ResetBearing':'Torna a nord', 'Map.Title':'Mappa', 'Popup.Close':'Chiudi'}, ...o});
-    m.ready = new Promise(r => m.once('load', r));   // 'load' scatta una volta sola: chi arriva dopo lo trova comunque
+    m.ready = new Promise(r => m.once('load', r));
+    // crediti obbligatori in una riga sottile sulla mappa; «altre fonti» apre l'elenco completo con i link
+    const src = document.querySelector('.src'); if (src) { const d = document.createElement('div'); d.className = 'ft-cred';
+      d.innerHTML = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX, Copernicus Sentinel 2024 · <details><summary>altre fonti</summary><div class="all"></div></details>';
+      d.querySelector('.all').innerHTML = src.innerHTML; m.getContainer().append(d); src.remove(); }
     m.addControl(new maplibregl.NavigationControl({showCompass:compass, visualizePitch:compass}), 'bottom-left');
     FT.small.addEventListener('change', e => m.cooperativeGestures[e.matches ? 'enable' : 'disable']());
     return m;
@@ -84,8 +88,10 @@ window.FT = {
     q.oninput = () => norm(q.value) ? list() : all(); q.onfocus = () => q.select();
     q.onkeydown = e => { if (e.key === 'Escape') { shut(); return; } if (e.key === 'Enter') { e.preventDefault(); if (ql.hidden) list(); if (hits[cur] !== undefined) { const i = hits[cur]; shut(); pick(i); if (FT.small.matches) q.blur(); } return; }
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); if (ql.hidden) list(); else if (hits.length) mark((cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length); } };
-    ql.onpointerdown = e => e.preventDefault(); ql.onclick = e => { const li = e.target.closest('[data-i]'); if (li) { shut(); pick(+li.dataset.i); q.blur(); } };
-    q.onblur = () => { shut(); q.value = sel() < 0 ? '' : C[sel()][0]; };
+    // sul telefono il tocco toglie il fuoco alla casella prima del clic: l'elenco si chiude un attimo dopo, così il clic arriva
+    ql.onpointerdown = ql.onmousedown = e => e.preventDefault();
+    ql.onclick = e => { const li = e.target.closest('[data-i]'); if (li) { clearTimeout(t); shut(); pick(+li.dataset.i); q.value = C[+li.dataset.i][0]; q.blur(); } };
+    let t; q.onblur = () => { clearTimeout(t); t = setTimeout(() => { if (document.activeElement === q) return; shut(); q.value = sel() < 0 ? '' : C[sel()][0]; }, 250); };
   },
   // grafico a barre nei colori del tema; le etichette si diradano da sole se non c'è spazio
   bars(cv, v, lab, {hi = -1, f = null, title = ''} = {}) {

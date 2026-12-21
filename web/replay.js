@@ -145,6 +145,9 @@ Promise.all([
   const icon = () => { $('play').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('play').setAttribute('aria-label', playing ? 'Pausa' : 'Avvia'); }; icon();
   function toggle() { playing = !playing; last = 0; icon(); if (playing) requestAnimationFrame(loop); }
   $('play').onclick = toggle;
+  // velocità: 1× = un'ora di incendi al secondo, poi 2× e 4×
+  $('speed').onclick = e => { const b = e.currentTarget, x = {1:2, 2:4, 4:1}[b.textContent.replace('×', '')] || 1;
+    b.value = 3600 * x; b.textContent = x + '×'; b.setAttribute('aria-label', `Velocità: ${x === 1 ? '1 ora' : x + ' ore'} di incendi al secondo. Tocca per cambiarla`); };
   slider.oninput = () => { t = +slider.value; render(); };
   cv.onclick = e => { t = t0 + e.offsetX / cv.clientWidth * (t1 - t0); render(); };
   $('lFire').onchange = e => ['fire','glow'].forEach(l => map.setLayoutProperty(l, 'visibility', e.target.checked ? 'visible' : 'none'));

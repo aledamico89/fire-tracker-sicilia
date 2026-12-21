@@ -10,8 +10,8 @@
 <link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
 <link href="vendor/maplibre-gl.css?v=576b085f" rel="stylesheet">
 <script src="vendor/maplibre-gl.js?v=e877fe22"></script>
-<link rel="stylesheet" href="atlante.css?v=7cb069ec">
-<script src="common.js?v=ba9410b6"></script>
+<link rel="stylesheet" href="atlante.css?v=de95c05e">
+<script src="common.js?v=58b12240"></script>
 <script src="vendor/proj4.js?v=a7aab96a"></script>
 <script src="vendor/geotiff.js?v=6cab0062"></script>
 <script src="evento.js?v=0f05a9f7"></script>
@@ -20,7 +20,7 @@
 #play{width:56px;height:56px;border-radius:50%;border:0;background:var(--txt);color:var(--ink);display:grid;place-items:center}#play svg{width:22px;height:22px}#play:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--txt) 22%,transparent)}
 #hist{width:100%;height:62px;display:block;cursor:pointer}#slider{width:100%;height:28px;margin:0;accent-color:var(--acc);cursor:pointer}
 #clock{font-size:20px;font-weight:600;line-height:1.25;min-width:128px;font-variant-numeric:tabular-nums}#clock small{display:block;font-weight:400;color:var(--mut)}
-#speed{min-height:44px;background:var(--card);border:0;border-radius:8px;padding:6px 8px;font-size:15px}
+#speed{min-height:44px;min-width:48px;background:var(--card);color:var(--txt);border:0;border-radius:8px;padding:6px 8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 #side2{display:flex;flex-direction:column;gap:6px}
 canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}.lvl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .fm{display:flex;flex-wrap:wrap;gap:0 22px}.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffe066,#ff6a00,#b3001b,#3a2a2a)}
@@ -47,7 +47,7 @@ canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weigh
     <button id="play" type="button" aria-label="Avvia"></button>
     <div id="tl"><canvas id="hist" aria-hidden="true"></canvas><input type="range" id="slider" min="0" max="1" step="600" aria-label="Momento"></div>
     <div id="side2"><div id="clock">–<small>ora italiana</small></div>
-    <select id="speed" aria-label="Velocità"><option value="1800">lenta</option><option value="3600" selected>normale</option><option value="10800">veloce</option></select></div>
+    <button type="button" id="speed" value="3600" aria-label="Velocità: 1 ora di incendi al secondo. Tocca per cambiarla">1×</button></div>
   </div>
   <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, Copernicus, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, OpenMapTiles. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</p></div></main>
 <div id="left">
@@ -87,6 +87,6 @@ canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weigh
     <p class="small">Comuni con almeno un focolaio rilevato. I residenti sono la popolazione dei comuni, non le persone evacuate.</p></section>
 </div>
 </div>
-<script src="replay.js?v=32bbf3cf"></script>
+<script src="replay.js?v=86c13bfd"></script>
 </body>
 </html>
