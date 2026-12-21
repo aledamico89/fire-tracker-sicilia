@@ -168,12 +168,9 @@ addEventListener('ev-ready', async ({detail: E}) => {
   map.addSource('ac-pos', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
   map.addLayer({id: 'ac-tr', type: 'line', source: 'ac-tr', paint: {'line-color': ['match', ['get', 'tipo'], 'elicottero', '#7fdcff', '#ffe14d'], 'line-width': 2, 'line-opacity': .8, 'line-dasharray': [2, 1]}});
   map.addLayer({id: 'ac-pos', type: 'circle', source: 'ac-pos', paint: {'circle-radius': 6, 'circle-color': ['match', ['get', 'tipo'], 'elicottero', '#7fdcff', '#ffe14d'], 'circle-stroke-color': '#000', 'circle-stroke-width': 2}});
-  const pop = new maplibregl.Popup({closeButton: false, offset: 10});
-  map.on('mousemove', 'ac-pos', e => { const p = e.features[0].properties;
-    pop.setLngLat(e.lngLat).setHTML(`<b>${p.tipo == 'elicottero' ? 'Elicottero' : 'Canadair'} ${p.r || ''}</b><div>${p.cs || ''} · ${p.alt} m di quota</div><div style="color:var(--mut);font-size:14px">posizione ADS-B reale (adsb.lol)</div>`).addTo(map); });
-  map.on('mouseleave', 'ac-pos', () => pop.remove());
+  const tip = FT.tip(map, 'ac-pos', p => (p.r || '') + '|' + (p.cs || ''), p => `<b>${p.tipo == 'elicottero' ? 'Elicottero' : 'Canadair'} ${p.r || ''}</b><div>${p.cs || ''} · ${p.alt} m di quota</div><div style="color:var(--mut);font-size:14px">posizione ADS-B reale (adsb.lol)</div>`);
   const vis = () => $('lAc').checked;
-  $('lAc').onchange = () => { ['ac-tr', 'ac-pos'].forEach(l => map.setLayoutProperty(l, 'visibility', vis() ? 'visible' : 'none')); last = -1; tick(); };
+  $('lAc').onchange = () => { ['ac-tr', 'ac-pos'].forEach(l => map.setLayoutProperty(l, 'visibility', vis() ? 'visible' : 'none')); tip.close(); last = -1; tick(); };
   ['ac-tr', 'ac-pos'].forEach(l => map.setLayoutProperty(l, 'visibility', vis() ? 'visible' : 'none'));
   let last = -1;
   function tick() {
@@ -199,7 +196,7 @@ addEventListener('ev-ready', async ({detail: E}) => {
       } else if (prev && next && t - prev[0] < 3 * 3600 && next[0] - t < 3 * 3600) off++;   // in volo ma senza segnale
     }
     map.getSource('ac-tr').setData({type: 'FeatureCollection', features: lines});
-    map.getSource('ac-pos').setData({type: 'FeatureCollection', features: pos});
+    map.getSource('ac-pos').setData({type: 'FeatureCollection', features: pos}); tip.refresh(pos);
     EVT('acMsg', off && `${off} ${off == 1 ? 'mezzo aereo' : 'mezzi aerei'} in missione ma fuori copertura dei ricevitori in questo momento: a bassa quota tra i rilievi il segnale si perde. L'assenza di traccia non significa assenza di intervento.`);
   }
   setInterval(tick, 250);

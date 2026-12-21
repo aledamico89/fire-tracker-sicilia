@@ -73,6 +73,21 @@ window.FT = {
   },
   // sfondo dal satellite: stessa immagine nei due temi, scurita o schiarita
   tone() { const L = document.documentElement.dataset.theme === 'light'; return {'raster-brightness-min':L ? .79 : 0, 'raster-brightness-max':L ? 1 : .55, 'raster-contrast':L ? .6 : -.15, 'raster-saturation':L ? -.25 : -.6}; },
+  // punto di uno strato sotto il dito o il mouse; col dito basta toccare vicino
+  near(map, p, layer) {
+    const d = matchMedia('(pointer:coarse)').matches ? 12 : 2;
+    return map.getLayer(layer) ? map.queryRenderedFeatures([[p.x - d, p.y - d], [p.x + d, p.y + d]], {layers:[layer]})[0] : undefined;
+  },
+  // etichetta di un punto: segue il mouse, con un tocco o un clic resta aperta finché non si tocca altrove
+  tip(map, layer, key, html) {
+    const p = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:12}); let cur = null, fixed = false;
+    const close = () => { p.remove(); cur = null; fixed = false; };
+    const show = f => { cur = key(f.properties); p.setLngLat(f.geometry.coordinates).setHTML(html(f.properties)); if (!p.isOpen()) p.addTo(map); };
+    map.on('mousemove', layer, e => { const f = e.features[0]; if (key(f.properties) !== cur) { fixed = false; show(f); } });
+    map.on('mouseleave', layer, () => { if (!fixed) close(); });
+    map.on('click', e => { const f = FT.near(map, e.point, layer); if (f) { show(f); fixed = true; } else close(); });
+    return {close, refresh(F) { if (cur === null) return; const f = F.find(f => key(f.properties) === cur); f ? show(f) : close(); }};   // i valori cambiano con l'ora
+  },
   // ricerca con suggerimenti: frecce, Invio, Esc e tocco. C = [[nome, provincia], …], sel() = scelto ora, pick(i) = scelta
   combo(q, ql, C, sel, pick) {
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').trim(), key = C.map(c => norm(c[0])); let hits = [], cur = -1;

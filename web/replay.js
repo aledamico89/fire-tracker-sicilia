@@ -69,9 +69,7 @@ Promise.all([
   map.addSource('air', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'air', type:'circle', source:'air', paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,7,11,14],
     'circle-color':['get','c'], 'circle-opacity':.85, 'circle-stroke-color':'#000', 'circle-stroke-width':1.5}});
-  const pop = new maplibregl.Popup({closeButton:false, offset:12});
-  map.on('mousemove', 'air', e => { const p = e.features[0].properties; pop.setLngLat(e.lngLat).setHTML(`<div style="font-weight:600">${p.name}</div><div><b style="font-size:22px">${p.v}</b> µg/m³ PM10</div><div class="lv" style="--c:${p.c}">${p.q}</div><div style="color:var(--mut);font-size:14px">${p.v > 50 ? (p.v / 50).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' volte il limite UE giornaliero (50)' : 'entro il limite UE giornaliero (50)'}</div>`).addTo(map); });
-  map.on('mouseleave', 'air', () => pop.remove());
+  const airTip = FT.tip(map, 'air', p => p.name, p => `<div style="font-weight:600">${p.name}</div><div><b style="font-size:22px">${p.v}</b> µg/m³ PM10</div><div class="lv" style="--c:${p.c}">${p.q}</div><div style="color:var(--mut);font-size:14px">${p.v > 50 ? (p.v / 50).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' volte il limite UE giornaliero (50)' : 'entro il limite UE giornaliero (50)'}</div>`);
   map.addLayer({id:'wind', type:'symbol', source:'wind', layout:{
     'icon-image':'arrow', 'icon-rotate':['get','rot'], 'icon-rotation-alignment':'map', 'icon-allow-overlap':true,
     'icon-size':['interpolate',['linear'],['get','ws'],0,.35,40,1.1]},
@@ -113,8 +111,9 @@ Promise.all([
       an.fwi.forEach((f, k) => map.setFeatureState({source:'fwi', id:k}, {c: band(FWI_C, f[d])[2]}));
       $('aF').textContent = Math.round(fv); $('aFc').textContent = fc[1]; $('aFc').style.setProperty('--c', fc[2]);
       spark($('cF'), fser, d, v => band(FWI_C, v)[2], {bars:true, max:70});
-      map.getSource('air').setData({type:'FeatureCollection', features: an.air.map(a => { const v = Math.round(a[ 'pm10' ][i] || 0);
-        return {type:'Feature', geometry:{type:'Point', coordinates:[a.lon, a.lat]}, properties:{name:a.name, v, c:band(PM_C, v)[2], q:band(PM_C, v)[1]}}; })});
+      const AF = an.air.map(a => { const v = Math.round(a[ 'pm10' ][i] || 0);
+        return {type:'Feature', geometry:{type:'Point', coordinates:[a.lon, a.lat]}, properties:{name:a.name, v, c:band(PM_C, v)[2], q:band(PM_C, v)[1]}}; });
+      map.getSource('air').setData({type:'FeatureCollection', features:AF}); airTip.refresh(AF);
       const pv = Math.round(palAir.pm10[i] || 0), pc = band(PM_C, pv);
       $('aP').textContent = pv; $('aPc').textContent = pc[1]; $('aPc').style.setProperty('--c', pc[2]);
       spark($('cP'), palAir.pm10, i, v => band(PM_C, v || 0)[2], {ref:50, max:100});
@@ -151,7 +150,7 @@ Promise.all([
   slider.oninput = () => { t = +slider.value; render(); };
   cv.onclick = e => { t = t0 + e.offsetX / cv.clientWidth * (t1 - t0); render(); };
   $('lFire').onchange = e => ['fire','glow'].forEach(l => map.setLayoutProperty(l, 'visibility', e.target.checked ? 'visible' : 'none'));
-  ['Air', 'Fwi'].forEach(n => $('l' + n).onchange = e => map.setLayoutProperty(n.toLowerCase(), 'visibility', e.target.checked ? 'visible' : 'none'));
+  ['Air', 'Fwi'].forEach(n => $('l' + n).onchange = e => { map.setLayoutProperty(n.toLowerCase(), 'visibility', e.target.checked ? 'visible' : 'none'); if (n === 'Air') airTip.close(); });
   addEventListener('resize', () => { lastHour = -1; render(); });
   $('l3d').onchange = e => { map.setTerrain(e.target.checked ? {source:'dem', exaggeration:1.4} : null); map.easeTo({pitch: e.target.checked ? 55 : 0}); };
   addEventListener('resize', drawHist);
@@ -173,7 +172,7 @@ Promise.all([
   }));
   const kmTo = (a, b, x, y) => Math.hypot((a - x) * 88, (b - y) * 111);   // km approssimati a 38° N
   map.on('click', async e => {
-    if (!e.silent && map.queryRenderedFeatures(e.point, {layers:['air']}).length) return;
+    if (!e.silent && ['air', 'ac-pos'].some(l => FT.near(map, e.point, l))) return;
     const {lng, lat} = e.lngLat, G = await geo(), com = G.find(lng, lat);
     if (!com) { ptPop.setLngLat(e.lngLat).setHTML('<div style="font-weight:600">Fuori dalla terraferma siciliana</div><div style="color:var(--mut);font-size:14px;max-width:220px">Nessun dato di pericolo incendi qui: l\'indice vale solo per la vegetazione a terra.</div>').addTo(map); return; }
     // pesi a distanza inversa sui punti di griglia a terra entro 60 km (altrimenti il più vicino)
