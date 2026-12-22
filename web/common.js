@@ -55,13 +55,15 @@ window.FT = {
   // mappa con comandi in italiano; sul telefono si muove con due dita, così la pagina scorre
   map(o, compass = false) {
     const m = new maplibregl.Map({container:'map', attributionControl:false, cooperativeGestures:FT.small.matches,
-      locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa', 'CooperativeGesturesHandler.WindowsHelpText':'Tieni premuto Ctrl e scorri per ingrandire', 'CooperativeGesturesHandler.MacHelpText':'Tieni premuto ⌘ e scorri per ingrandire',
+      locale:{'CooperativeGesturesHandler.MobileHelpText':compass ? 'Usa due dita per muovere la mappa. Spostale insieme su o giù per inclinarla' : 'Usa due dita per muovere la mappa', 'CooperativeGesturesHandler.WindowsHelpText':'Tieni premuto Ctrl e scorri per ingrandire', 'CooperativeGesturesHandler.MacHelpText':'Tieni premuto ⌘ e scorri per ingrandire',
         'NavigationControl.ZoomIn':'Ingrandisci', 'NavigationControl.ZoomOut':'Riduci', 'NavigationControl.ResetBearing':'Torna a nord', 'Map.Title':'Mappa', 'Popup.Close':'Chiudi'}, ...o});
+    // con la mappa a due dita MapLibre ne chiede tre per inclinare: qui ne bastano due, come nelle altre mappe
+    if (compass && m.touchPitch?._map) m.touchPitch._map = Object.create(m, {cooperativeGestures:{value:{isEnabled:() => false}}});
     m.ready = new Promise(r => m.once('load', r));
-    // crediti obbligatori in una riga sottile sulla mappa; «altre fonti» apre l'elenco completo con i link
+    // crediti obbligatori in una riga sottile in fondo alla barra sotto la mappa; «altre fonti» apre l'elenco completo con i link
     const src = document.querySelector('.src'); if (src) { const d = document.createElement('div'); d.className = 'ft-cred';
       d.innerHTML = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX, Copernicus Sentinel 2024 · <details><summary>altre fonti</summary><div class="all"></div></details>';
-      d.querySelector('.all').innerHTML = src.innerHTML; m.getContainer().append(d); src.remove(); }
+      d.querySelector('.all').innerHTML = src.innerHTML; src.replaceWith(d); }
     m.addControl(new maplibregl.NavigationControl({showCompass:compass, visualizePitch:compass}), 'bottom-left');
     FT.small.addEventListener('change', e => m.cooperativeGestures[e.matches ? 'enable' : 'disable']());
     return m;

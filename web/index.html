@@ -13,8 +13,8 @@
 <link rel="preload" href="vendor/rethink-sans.woff2?v=5e5662b2" as="font" type="font/woff2" crossorigin>
 <link href="vendor/maplibre-gl.css?v=576b085f" rel="stylesheet">
 <script src="vendor/maplibre-gl.js?v=e877fe22"></script>
-<link rel="stylesheet" href="atlante.css?v=de95c05e">
-<script src="common.js?v=996f3e66"></script>
+<link rel="stylesheet" href="atlante.css?v=52f20dec">
+<script src="common.js?v=f3fad7a9"></script>
 <script src="vendor/proj4.js?v=a7aab96a"></script>
 <script src="vendor/geotiff.js?v=6cab0062"></script>
 <script src="evento.js?v=8bcf261c"></script>
@@ -24,17 +24,20 @@
 #hist{width:100%;height:62px;display:block;cursor:pointer}#slider{width:100%;height:28px;margin:0;accent-color:var(--acc);cursor:pointer}
 #clock{font-size:20px;font-weight:600;line-height:1.25;min-width:128px;font-variant-numeric:tabular-nums}#clock small{display:block;font-weight:400;color:var(--mut)}
 #speed{min-height:44px;min-width:48px;background:var(--card);color:var(--txt);border:0;border-radius:8px;padding:6px 8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#speed span{font-weight:400;color:var(--mut)}@media(max-width:599px){#speed span{display:none}}
 #side2{display:flex;flex-direction:column;gap:6px}
 canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}.lvl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .fm{display:flex;flex-wrap:wrap;gap:0 22px}.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffe066,#ff6a00,#b3001b,#3a2a2a)}
 #msg{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}#msg div{background:var(--card);color:var(--txt);font-size:14px;line-height:1.4;padding:8px 14px;border-radius:10px;max-width:560px;text-align:center}
 #left{display:flex;flex-direction:column;gap:20px;min-width:0}
 @media screen and (min-width:1024px){
-  .under{width:980px}#bar{width:100%}#play{width:44px;height:44px}#play svg{width:18px;height:18px}#hist{height:42px}#slider{height:18px;display:block}
+  .m .under:has(#bar){width:1300px}#bar{width:100%}#play{width:44px;height:44px}#play svg{width:18px;height:18px}#hist{height:42px}#slider{height:18px;display:block}
   #side2{flex-direction:row;align-items:center;gap:12px}#clock{font-size:16px;min-width:116px}#speed{min-height:36px;font-size:14px}canvas.spark{height:44px}.big{font-size:21px}
   #left .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}#msg{top:66px;left:calc(var(--w) + 26px);right:calc(var(--w) + 26px)}
 }
-@media screen and (min-width:1024px) and (max-width:1240px){#bar{grid-template-columns:auto 1fr auto;gap:6px 14px}#tl{grid-area:1/1/2/4}#side2{display:contents}#play{grid-area:2/1}#clock{grid-area:2/2}#speed{grid-area:2/3}}
+/* barra: a tutta larghezza sotto i pannelli; sugli schermi molto larghi sta tra i pannelli */
+@media screen and (min-width:1024px){#bar{grid-template-columns:auto auto minmax(0,1fr) auto}#side2{display:contents}#clock{order:1;width:226px}#tl{order:2}#speed{order:3}}
+@media screen and (min-width:1024px) and (max-width:1799px){.m .under:has(#bar){left:14px;right:14px;width:auto;max-width:none;transform:none}.m #app{padding-bottom:calc(var(--barh,112px) + 28px)}}
 @media(max-width:1023px){#left{padding:24px 20px 0}#bar{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px}#tl{grid-area:1/1/2/4}#hist{height:54px}#side2{display:contents}#clock{grid-area:2/2}#speed{grid-area:2/3}#play{grid-area:2/1}}
 </style>
 </head>
@@ -49,8 +52,8 @@ canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weigh
   <div class="under"><div id="bar">
     <button id="play" type="button" aria-label="Avvia"></button>
     <div id="tl"><canvas id="hist" aria-hidden="true"></canvas><input type="range" id="slider" min="0" max="1" step="600" aria-label="Momento"></div>
-    <div id="side2"><div id="clock">–<small>ora italiana</small></div>
-    <button type="button" id="speed" value="3600" aria-label="Velocità: 1 ora di incendi al secondo. Tocca per cambiarla">1×</button></div>
+    <div id="side2"><div id="clock">–<small>ora italiana<span id="cN"></span></small></div>
+    <button type="button" id="speed" value="3600" aria-label="Velocità: 1 ora di incendi al secondo. Tocca per cambiarla"><b>1×</b><span> · 1 ora al secondo</span></button></div>
   </div>
   <p class="src">Dati: <a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>, <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, Copernicus, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, OpenMapTiles. Immagine: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)</p></div></main>
 <div id="left">
@@ -90,6 +93,6 @@ canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weigh
     <p class="small">Comuni con almeno un focolaio rilevato. I residenti sono la popolazione dei comuni, non le persone evacuate.</p></section>
 </div>
 </div>
-<script src="replay.js?v=709e72d3"></script>
+<script src="replay.js?v=bb4dea56"></script>
 </body>
 </html>

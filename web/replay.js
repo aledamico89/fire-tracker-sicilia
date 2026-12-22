@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const $ = id => document.getElementById(id);
 const PALERMO = [13.36, 38.12];
+const fmtL = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome', weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
 const fmt = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome', weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
 
 const {css, small} = FT;
@@ -96,7 +97,7 @@ Promise.all([
     bins.forEach((v, i) => { const x = i * bw, past = t0 + i * 10800 <= t;
       g.fillStyle = css(past ? '--acc' : '--bar'); const bh = v ? Math.max(2, Math.sqrt(v / m) * (h - 20)) : 0; g.fillRect(x + .5, h - bh, bw - 1, bh); });
     g.fillStyle = css('--mut'); g.font = '13px "Rethink Sans",system-ui';
-    for (let d = t0; d < t1 - 43200; d += 86400) g.fillText(new Date(d * 1000).toLocaleDateString('it-IT', {day:'numeric', ...(w > 380 ? {month:'short'} : {}), timeZone:'Europe/Rome'}), (d - t0) / (t1 - t0) * w + 2, 13);
+    for (let d = t0; d < t1 - 43200; d += 86400) g.fillText(new Date(d * 1000).toLocaleDateString('it-IT', {day:'numeric', ...(w > 980 ? {weekday:'long', month:'long'} : w > 560 ? {weekday:'short', month:'short'} : w > 380 ? {month:'short'} : {}), timeZone:'Europe/Rome'}), (d - t0) / (t1 - t0) * w + 2, 13);
   }
 
   let lastHour = -1, lastSeen = -1;
@@ -127,9 +128,9 @@ Promise.all([
       $('aCp').textContent = !ids.length ? '' : res >= 1e6 ? (res / 1e6).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' milioni di residenti in tutto' : Math.round(res / 1000) + ' mila residenti in tutto';
       $('aL').innerHTML = ids.slice(0, 5).map(c => `<li><span>${an.comuni[c][0]} <span class="small mut">${an.comuni[c][1]}</span></span><b>${cnt[c]} focolai</b></li>`).join('');
     }
-    $('sAct').textContent = hot.filter(p => p[2] <= t && t - p[2] < 43200).length;
+    const act = hot.filter(p => p[2] <= t && t - p[2] < 43200).length, wide = $('bar').clientWidth > 600; $('sAct').textContent = act;
     $('sTot').textContent = hot.filter(p => p[2] <= t).length;
-    $('clock').firstChild.textContent = fmt.format(new Date(t * 1000));
+    $('clock').firstChild.textContent = (wide ? fmtL : fmt).format(new Date(t * 1000)).replace(' alle ore ', ', ').replace(' alle ', ', '); $('cN').textContent = wide ? ` · ${act} focolai in 12 ore` : '';
     slider.value = t; slider.setAttribute('aria-valuetext', $('clock').firstChild.textContent); drawHist();
   }
 
@@ -145,8 +146,9 @@ Promise.all([
   function toggle() { playing = !playing; last = 0; icon(); if (playing) requestAnimationFrame(loop); }
   $('play').onclick = toggle;
   // velocità: 1× = un'ora di incendi al secondo, poi 2× e 4×
-  $('speed').onclick = e => { const b = e.currentTarget, x = {1:2, 2:4, 4:1}[b.textContent.replace('×', '')] || 1;
-    b.value = 3600 * x; b.textContent = x + '×'; b.setAttribute('aria-label', `Velocità: ${x === 1 ? '1 ora' : x + ' ore'} di incendi al secondo. Tocca per cambiarla`); };
+  $('speed').onclick = e => { const b = e.currentTarget, x = {1:2, 2:4, 4:1}[b.value / 3600] || 1, h = x === 1 ? '1 ora' : x + ' ore';
+    b.value = 3600 * x; b.innerHTML = `<b>${x}×</b><span> · ${h} al secondo</span>`; b.setAttribute('aria-label', `Velocità: ${h} di incendi al secondo. Tocca per cambiarla`); };
+  new ResizeObserver(() => { document.documentElement.style.setProperty('--barh', $('bar').parentElement.offsetHeight + 'px'); render(); }).observe($('bar').parentElement);
   slider.oninput = () => { t = +slider.value; render(); };
   cv.onclick = e => { t = t0 + e.offsetX / cv.clientWidth * (t1 - t0); render(); };
   $('lFire').onchange = e => ['fire','glow'].forEach(l => map.setLayoutProperty(l, 'visibility', e.target.checked ? 'visible' : 'none'));
