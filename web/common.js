@@ -24,7 +24,6 @@
         st.textContent = dnt ? 'Il tuo browser chiede di non essere tracciato: le tue visite non vengono contate.' : off ? 'Le visite da questo browser non vengono contate.' : 'Le visite da questo browser vengono contate in forma anonima.'; };
       opt.onclick = () => { skip(!skip()); show(); }; show();
     }
-    document.querySelector('#stampa')?.addEventListener('click', () => print());
     document.querySelector('#cita')?.addEventListener('click', async e => {
       const b = e.currentTarget, c = document.querySelector('#cit');
       try { await navigator.clipboard.writeText(c.textContent); b.textContent = 'Citazione copiata'; setTimeout(() => b.textContent = 'Copia citazione', 2500); }
@@ -33,8 +32,8 @@
     const nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Sezioni');
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
-    foot.innerHTML = `© 2026 <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=footer" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design<br>` +
-      `Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti<br><a href="note.html">Privacy e note legali</a>`;
+    foot.innerHTML = `<span>© 2026 <a href="https://alessiodamico.com/?utm_source=fire-tracker&amp;utm_medium=referral&amp;utm_campaign=fire-tracker-sicilia&amp;utm_content=footer" target="_blank" rel="noopener">Alessio D'Amico</a> · ideazione e design</span>` +
+      `<span>Codice open source <a href="https://github.com/aledamico89/fire-tracker-sicilia" target="_blank" rel="noopener">MIT</a> · dati © delle rispettive fonti</span><span><a href="note.html">Privacy e note legali</a></span>`;
     nav.className = 'nav'; document.querySelector('#nav').append(nav); document.querySelector('#data').append(foot); nav.querySelector('[aria-current]')?.scrollIntoView?.({block:'nearest', inline:'center'});
     document.querySelector('#theme').onclick = () => { try { localStorage.setItem('ft-tema', R.dataset.theme === 'light' ? 'dark' : 'light'); } catch { /* senza memoria vale solo il dispositivo */ } paint(); }; paint();
   });

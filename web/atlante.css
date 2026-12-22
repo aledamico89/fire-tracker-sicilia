@@ -101,4 +101,5 @@ select{font:inherit;color:inherit}
 @media print{#mapw{position:static;height:60vh}}
 .ft-cred{position:relative;margin-top:6px;font-size:11px;line-height:1.5;color:var(--mut);text-align:center}.m .under:not(:has(#bar)) .ft-cred{max-width:560px}
 .ft-cred a,.ft-cred summary{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:2px}.ft-cred details{display:inline}.ft-cred summary{display:inline;min-height:0;cursor:pointer;font-weight:400}.ft-cred summary::-webkit-details-marker{display:none}.ft-cred summary::after,.ft-cred summary::before{content:none!important;display:none!important}
-.ft-cred .all{margin:6px auto 0;max-width:640px}
+.ft-cred .all{margin:6px auto 0}
+.ft-foot span{display:block}
