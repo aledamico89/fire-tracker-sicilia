@@ -19,8 +19,11 @@
   let D, attesa, att = -1, C;
   const carica = () => attesa ||= fetch('data/report_comuni.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => D = d).catch(() => { attesa = null; $('#cm').textContent = 'Dati non caricati. Controlla la connessione e riprova.'; });
   const chiudi = () => { ls.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); att = -1; };
+  // campo vuoto: via anche la scheda, si riparte da capo
+  const azzera = () => { q.value = ''; $('#cx').hidden = true; $('#cm').textContent = ''; chiudi(); if (out.hidden) return; out.hidden = true; C = null; $('#cy').value = 2001; $('#mio').classList.remove('on'); $('#cs').textContent = 'Ricerca azzerata.'; };
   const cerca = async () => {
-    if (!q.value.trim()) { $('#cm').textContent = ''; return chiudi(); }
+    if (!q.value.trim()) return azzera();
+    $('#cx').hidden = false;
     if (!D) await carica(); if (!D) return;
     const t = piano(q.value); if (!t) return chiudi();
     const r = D.comuni.map((c, i) => [i, piano(c[0]).startsWith(t) ? 0 : piano(c[0]).includes(t) ? 1 : 2]).filter(x => x[1] < 2).sort((a, b) => a[1] - b[1]).slice(0, 7);
@@ -28,6 +31,7 @@
     $('#cm').textContent = r.length ? '' : 'Nessun comune con questo nome.'; att = -1; ls.hidden = !r.length; q.setAttribute('aria-expanded', String(!!r.length));
   };
   q.addEventListener('focus', () => { $('#cm').textContent = ''; carica(); }); q.addEventListener('input', cerca);
+  $('#cx').addEventListener('click', () => { azzera(); q.focus(); });
   q.addEventListener('keydown', e => {
     const L = [...ls.children]; if (e.key === 'Escape') return chiudi(); if (ls.hidden || !L.length) return;
     if (e.key === 'Enter') { e.preventDefault(); return mostra(+L[Math.max(att, 0)].dataset.i); }
@@ -65,7 +69,7 @@
   const puM = punta('cmc'), puA = punta('cyc', () => $('#cyc').children[$('#cy').value - 2001]);
   function mostra(i) {
     const c = C = D.comuni[i], [n, p, terr, uni, anni, mesi] = c, s = D.sicilia, a = /^A/.test(n) ? 'Ad ' : 'A ', t = mesi.reduce((x, y) => x + y, 0), q1 = uni / terr * 100, q2 = s.un / s.ha * 100, campi = Math.round(uni / CAMPO);
-    q.value = n; chiudi(); q.blur(); $('#cn').textContent = `${n} (${p})`;
+    q.value = n; $('#cx').hidden = false; chiudi(); q.blur(); $('#cn').textContent = `${n} (${p})`;
     $('#cf').innerHTML = uni ? `Dal 2021 il fuoco ha toccato <b>${ha(uni)} ettari</b>, quanto <b>${campi === 1 ? 'un campo' : it(campi > 1000 ? Math.round(campi / 10) * 10 : Math.max(campi, 1)) + ' campi'} da calcio</b>.` : 'Dal 2021 i satelliti europei non hanno registrato aree bruciate. Non vedono però gli incendi piccoli: non vuol dire che non ce ne siano stati.';
     $('#cmap').innerHTML = mappa(c);
     $('#cp1').innerHTML = `<li><span>${n}</span><i style="--w:${q1}%"></i><b>${uni ? pct(q1) : '0%'}</b></li><li class="fd"><span>Sicilia</span><i style="--w:${q2}%"></i><b>${pct(q2)}</b></li>`;
