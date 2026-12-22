@@ -6,7 +6,7 @@
     const b = document.querySelector('#theme'); if (b) { const l = t === 'light' ? 'Tema chiaro attivo, passa a quello scuro' : 'Tema scuro attivo, passa a quello chiaro'; b.setAttribute('aria-label', l); b.title = l;   // l'icona mostra il tema attivo
       b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t === 'light' ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>' : '<path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/>'}</svg>`; } dispatchEvent(new Event('ft-tema')); };
   paint(); mqL.addEventListener('change', paint);
-  const P = [['./', 'Evento 2023'], ['storico.html', 'Storico'], ['rischio.html', 'Rischio'], ['catasto.html', "Dopo l'incendio"]];
+  const P = [['./', 'Evento 2023'], ['storico.html', 'Storico'], ['rischio.html', 'Rischio'], ['catasto.html', "Dopo l'incendio"], ['report.html', 'Report']];
   const here = location.pathname.split('/').pop() || 'index.html';
   // Statistiche anonime (GoatCounter, senza cookie). Non si conta chi si è escluso o ha attivo "non tracciarmi" nel browser.
   const skip = v => { try { if (v !== undefined) v ? localStorage.setItem('skipgc', 't') : localStorage.removeItem('skipgc'); return localStorage.getItem('skipgc') === 't'; } catch { return true; } };
@@ -24,6 +24,12 @@
         st.textContent = dnt ? 'Il tuo browser chiede di non essere tracciato: le tue visite non vengono contate.' : off ? 'Le visite da questo browser non vengono contate.' : 'Le visite da questo browser vengono contate in forma anonima.'; };
       opt.onclick = () => { skip(!skip()); show(); }; show();
     }
+    document.querySelector('#stampa')?.addEventListener('click', () => print());
+    document.querySelector('#cita')?.addEventListener('click', async e => {
+      const b = e.currentTarget, c = document.querySelector('#cit');
+      try { await navigator.clipboard.writeText(c.textContent); b.textContent = 'Citazione copiata'; setTimeout(() => b.textContent = 'Copia citazione', 2500); }
+      catch { c.parentNode.classList.add('on'); c.scrollIntoView({ block: 'center' }); getSelection().selectAllChildren(c); }  // senza permesso: la mostra già selezionata
+    });
     const nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Sezioni');
     nav.innerHTML = P.map(([h, t]) => `<a href="${h}"${h == here || (h == './' && here == 'index.html') ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
     const foot = document.createElement('div'); foot.className = 'ft-foot';
