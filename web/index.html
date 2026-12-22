@@ -24,6 +24,7 @@
 #hist{width:100%;height:62px;display:block;cursor:pointer}#slider{width:100%;height:28px;margin:0;accent-color:var(--acc);cursor:pointer}
 #clock{font-size:20px;font-weight:600;line-height:1.25;min-width:128px;font-variant-numeric:tabular-nums}#clock small{display:block;font-weight:400;color:var(--mut)}
 #speed{min-height:44px;min-width:48px;background:var(--card);color:var(--txt);border:0;border-radius:8px;padding:6px 8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#costo li b{white-space:nowrap}#costo ul+p{margin-top:8px}
 #speed span{font-weight:400;color:var(--mut)}@media(max-width:599px){#speed span{display:none}}
 #side2{display:flex;flex-direction:column;gap:6px}
 canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}.lvl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -91,6 +92,13 @@ canvas.spark{width:100%;height:64px;display:block}.big{font-size:25px;font-weigh
     <canvas class="spark" id="cP"></canvas><p class="small">Linea tratteggiata: limite giornaliero europeo, 50 µg/m³.</p></section>
   <section class="blk"><h2>Comuni colpiti: <span id="aC">0</span></h2><p id="aCp"></p><ul class="rows" id="aL"></ul>
     <p class="small">Comuni con almeno un focolaio rilevato. I residenti sono la popolazione dei comuni, non le persone evacuate.</p></section>
+  <section class="blk" id="costo"><h2>Il costo degli incendi</h2><div class="lvl"><span class="big">4</span><span>persone morte</span></div>
+    <p class="small">Due a Cinisi, una a San Martino delle Scale, dove i soccorsi non sono riusciti ad arrivare, e un operaio forestale ferito a Monreale e morto in ospedale ad agosto. Fonti: <a href="https://palermo.gds.it/articoli/cronaca/2023/07/26/i-coniugi-morti-tra-le-fiamme-a-cinisi-disposta-lautopsia-cbc1ec7c-0527-428b-8783-c9bc26ca5191/" target="_blank" rel="noopener">Giornale di Sicilia, luglio</a> e <a href="https://palermo.gds.it/articoli/cronaca/2023/08/14/morto-il-forestale-caduto-a-monreale-mentre-spegneva-un-rogo-e-la-quarta-vittima-degli-incendi-6b7dacfb-13b6-4dfe-93c4-9a68cde4335e/" target="_blank" rel="noopener">agosto 2023</a>.</p>
+    <div><details><summary>Quello che è stato contato</summary><ul class="rows"><li><span>Incendi, 22–28 luglio</span><b>168</b></li><li><span>Ettari bruciati</span><b>25.715</b></li><li><span>Fondi nazionali</span><b>circa 15 mln €</b></li></ul>
+      <p>Incendi ed ettari: Corpo Forestale della Regione Siciliana. Fondi: <a href="https://www.regione.sicilia.it/la-regione-informa/cdm-ok-stato-emergenza-incendi-sicilia-schifani-soddisfatti-obiettivo" target="_blank" rel="noopener">6,1 milioni nel 2024</a> e <a href="https://catania.liveuniversity.it/2025/01/29/incendi-sicilia-fondi-governo" target="_blank" rel="noopener">8,95 nel 2025</a>, anche per i danni del caldo.</p></details>
+    <details><summary>Quello che è stato stimato</summary><ul class="rows"><li><span>Danni diretti</span><b>circa 60 mln €</b></li><li><span>Bonifica dei boschi</span><b>circa 50 mln €</b></li><li><span>Edifici, strade e reti colpiti</span><b>circa 1.000</b></li><li><span>Persone evacuate</span><b>migliaia</b></li></ul>
+      <p>Prime stime della <a href="https://www2.regione.sicilia.it/deliberegiunta/file/giunta/allegati/N.311_26.07.2023.pdf" target="_blank" rel="noopener">Regione, 26 luglio 2023</a>, con gli incendi ancora attivi. Comprendono anche danni del caldo. Le due cifre in euro potrebbero sovrapporsi: non vanno sommate.</p></details>
+    <details><summary>Quello che non si sa</summary><p>Non abbiamo trovato un dato ufficiale su feriti, case e negozi distrutti, danni del solo fuoco all'agricoltura, effetti del fumo sulla salute e costo dei mezzi aerei in quei giorni. Il costo reale è quindi più alto di quello che si riesce a contare.</p></details></div></section>
 </div>
 </div>
 <script src="replay.js?v=bb4dea56"></script>
